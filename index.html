@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistem Manajemen Aset Dan Inventaris</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+/* PWA v33b — PENGARAH: alamat ?p=… sama dengan Apps Script (Router.js doGet).
+   p tidak sah / bukan halaman publik → halaman login; ada ?kode= → halaman pindai. Tidak memanggil server. */
+(function () {
+  var PETA = {"index":"login.html","scan":"scan.html","user":"user.html","admin":"admin.html"};
+  var q = new URLSearchParams(location.search);
+  var p = q.get('p') || 'index';
+  if (q.get('kode')) p = 'scan';
+  if (!/^[a-zA-Z0-9_]+$/.test(p) || !Object.prototype.hasOwnProperty.call(PETA, p)) p = 'index';
+  location.replace(PETA[p] + location.search + location.hash);
+})();
+</script>
+</head>
+<body style="font-family:sans-serif;text-align:center;padding-top:40vh;color:#64748b">
+<noscript>Aplikasi ini memerlukan JavaScript.</noscript>
+</body>
+</html>

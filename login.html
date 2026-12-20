@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; frame-src 'self' blob: data: https://drive.google.com https://docs.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <title>Sistem Manajemen Aset Dan Inventaris</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ASET">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <script>window.PWA_HALAMAN = "index";</script>
+    <script src="pwa-config.js"></script>
+    <script src="pwa-jembatan.js"></script>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <style>
+        :root { 
+            --primary: #fccf00; 
+            --text-dark: #333333; 
+            --text-light: #9ca3af;
+        }
+
+        body { 
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1649424219286-56af1d8ee0cb?q=80&w=908&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+        }
+
+        .login-card { 
+            background: #ffffff; 
+            border-radius: 12px; 
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15); 
+            width: 90%; 
+            max-width: 700px; /* Lebar dikurangi agar lebih minimalis */
+            min-height: 420px; /* Tinggi disesuaikan */
+            display: flex; 
+            overflow: hidden; 
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 20px;
+            color: #ccc;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .illustration-section { 
+            flex: 1; 
+            padding: 15px; /* Jarak putih di sekeliling gambar */
+            display: flex; 
+        }
+
+        .illustration-image {
+    width: 100%;
+    height: 100%;
+    border-radius: 12px; /* Membuat sudut gambar menjadi melengkung */
+    object-fit: cover; /* Memastikan gambar tidak gepeng */
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05); /* Sedikit bayangan agar elegan */
+}
+
+.illustration-video {
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    object-fit: cover; /* agar video mengisi penuh tanpa gepeng, sekarang berlaku karena pakai tag <video> asli */
+}
+
+        .form-section { 
+            flex: 1; 
+            padding: 40px 40px; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .brand-logo { text-align: center; margin-bottom: 25px; }
+        .brand-logo img { width: 85px; height: auto; object-fit: contain; }
+
+        /* --- TAMBAHAN CLASS UNTUK TEKS BARU --- */
+        .login-title { 
+            font-size: 1.1rem; 
+            font-weight: 800; 
+            color: #1e293b; 
+            margin: 15px 0 5px 0; 
+            line-height: 1.3; 
+        }
+        .login-subtitle { 
+            font-size: 0.85rem; 
+            color: #64748b; 
+            margin: 0; 
+            font-weight: 500;
+        }
+
+        .input-group { position: relative; margin-bottom: 25px; }
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+
+        input { 
+            width: 100%; 
+            padding: 10px 50px 10px 5px; 
+            border: none; 
+            border-bottom: 2px solid #e5e7eb; 
+            outline: none; 
+            font-size: 14px; 
+            color: var(--text-dark);
+            background: transparent;
+            transition: border-color 0.3s;
+        }
+
+        input::placeholder { color: #d1d5db; }
+        input:focus { border-bottom-color: var(--primary); }
+
+        .input-icon { position: absolute; right: 5px; color: #d1d5db; font-size: 18px; }
+
+        .toggle-password { 
+            position: absolute; 
+            right: 35px; 
+            cursor: pointer; 
+            color: #d1d5db; 
+            font-size: 16px;
+            z-index: 10;
+            padding: 5px; 
+        }
+        .toggle-password:hover { color: #9ca3af; }
+
+        .form-links {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-top: -10px;
+            margin-bottom: 25px;
+        }
+
+        .form-links a { color: var(--text-light); text-decoration: none; cursor: pointer;}
+        .form-links a:hover { color: var(--text-dark); }
+
+        .btn-login { 
+            background: var(--primary); 
+            color: var(--text-dark); 
+            padding: 12px; 
+            border: none; 
+            border-radius: 25px; 
+            cursor: pointer; 
+            width: 100%; 
+            font-size: 15px; 
+            font-weight: 700; 
+            box-shadow: 0 4px 6px rgba(252, 207, 0, 0.3); 
+            transition: transform 0.1s, opacity 0.2s; 
+        }
+
+        .btn-login:active { transform: scale(0.98); }
+        .btn-login:hover { opacity: 0.9; }
+
+        #msg { margin-top: 15px; font-size: 13px; color: #e11d48; font-weight: 600; text-align: center; min-height: 20px; }
+
+        /* --- PERBAIKAN UKURAN FORM DI LAYAR HP --- */
+        @media (max-width: 768px) { 
+            .login-card { 
+                flex-direction: column; 
+                width: 85%; /* Membuat form tidak menempel ke tepi layar */
+                max-width: 320px; /* Dikurangi dari 400px agar form lebih ramping/slim */
+                border-radius: 20px;
+            } 
+            .illustration-section { display: none; }
+            .form-section { padding: 35px 25px; } /* Padding disesuaikan agar proporsional */
+        }
+
+
+
+
+
+        /* --- Kustomisasi SweetAlert Modern LUPA PASSWORD--- */
+        .modern-swal-popup {
+            border-radius: 24px !important;
+            padding: 2.5em 2em !important;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+        }
+        .modern-swal-title {
+            font-size: 1.5rem !important;
+            color: var(--text-dark) !important;
+        }
+        .modern-swal-input {
+            border-radius: 12px !important;
+            border: 2px solid #e2e8f0 !important;
+            padding: 15px 20px !important;
+            font-size: 14px !important;
+            transition: all 0.3s ease !important;
+            text-align: center;
+        }
+        .modern-swal-input:focus {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 4px rgba(252, 207, 0, 0.2) !important;
+        }
+        .modern-swal-btn {
+            border-radius: 12px !important;
+            font-weight: 600 !important;
+            padding: 12px 25px !important;
+            font-size: 14px !important;
+        }
+        /* Animasi Loader Kustom */
+        .modern-loader-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 10px 0;
+        }
+        .modern-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f1f5f9;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Animasi putar */
+@keyframes spin-refresh {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Class untuk animasi saat ditekan */
+.is-refreshing {
+    color: #2b59ff !important; /* Berubah menjadi warna biru */
+    animation: spin-refresh 0.8s linear infinite;
+}
+
+    </style>
+    <!-- ✅ TOKEN KEAMANAN -->
+    <script> var SECURITY_TOKEN = (window.PWA_INFO && PWA_INFO.tokenPublik) || ""; /* PWA: diisi jembatan dari apiInfoPwa */ </script>
+    <script>
+    /* Helper tampilan dialog (SweetAlert) agar seragam dengan tema aplikasi.
+       tone: bad | att | info | ok  -> warna ikon; tidak memengaruhi logika. */
+    function dsIconHtml(nama) { return '<i class="fa-solid fa-' + nama + '" aria-hidden="true"></i>'; }
+    function dsSwal(tone) {
+        return { popup: 'modern-swal-popup', title: 'modern-swal-title', icon: 'ds-swal-icon ds-tone-' + tone,
+                 input: 'modern-swal-input', confirmButton: 'modern-swal-btn', cancelButton: 'modern-swal-btn' };
+    }
+    </script>
+
+<!-- UI A+ -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style id="ui-aplus">
+/* =====================================================================
+   TEMA A+ "TIRTA NAVY" — Halaman Login (hanya tampilan; fungsi login tidak diubah)
+   ===================================================================== */
+:root { --ui-font: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --ui-navy: #0e1e3f; --ui-blue: #1f45d6; --ui-blue-700: #1838b3; --ui-amber: #f5b700; --ui-line: #d5dce8; }
+body { font-family: var(--ui-font) !important;
+  background: linear-gradient(rgba(10,22,48,.72), rgba(10,22,48,.78)), url('https://images.unsplash.com/photo-1649424219286-56af1d8ee0cb?q=80&w=908&auto=format&fit=crop') center/cover fixed no-repeat !important; }
+.login-card { border-radius: 18px !important; box-shadow: 0 30px 60px -20px rgba(0,0,0,.45) !important; max-width: 760px !important; }
+.login-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--ui-navy) 0 72%, var(--ui-amber) 72% 100%); z-index: 5; }
+.form-section { padding: 44px 40px 36px !important; }
+.brand-logo { margin-bottom: 28px !important; }
+.brand-logo img { width: 64px !important; }
+.login-title { font-size: 1.3rem !important; font-weight: 700 !important; color: var(--ui-navy) !important; letter-spacing: -0.01em; margin-top: 14px !important; }
+.login-subtitle { font-size: .88rem !important; color: #64748b !important; }
+.input-group { margin-bottom: 16px !important; }
+.input-group input {
+  border: 1px solid var(--ui-line) !important; border-radius: 10px !important;
+  padding: 12px 64px 12px 14px !important; font-size: .95rem !important; color: #0f172a !important; background: #fff !important;
+  transition: border-color .15s, box-shadow .15s !important; box-sizing: border-box;
+}
+.input-group input::placeholder { color: #94a3b8 !important; }
+.input-group input:focus { border-color: var(--ui-blue) !important; box-shadow: 0 0 0 3px rgba(31,69,214,.22) !important; }
+.input-icon { right: 14px !important; color: #94a3b8 !important; font-size: 15px !important; }
+.toggle-password { right: 38px !important; color: #94a3b8 !important; }
+.toggle-password:hover { color: #334155 !important; }
+.form-links { margin-top: 0 !important; margin-bottom: 22px !important; font-size: 13px !important; }
+.form-links label, .form-links a { color: #475569 !important; font-weight: 500; }
+.form-links a { color: var(--ui-blue) !important; font-weight: 600; }
+.form-links a:hover { text-decoration: underline; }
+.btn-login {
+  background: var(--ui-blue) !important; color: #fff !important; border-radius: 10px !important;
+  padding: 13px !important; font-size: .95rem !important; font-weight: 700 !important; letter-spacing: .01em;
+  box-shadow: 0 1px 2px rgba(31,69,214,.4) !important; transition: background-color .15s !important;
+}
+.btn-login:hover { background: var(--ui-blue-700) !important; opacity: 1 !important; }
+.btn-login:disabled { opacity: .7 !important; cursor: progress; }
+.btn-login:focus-visible, .input-group input:focus-visible, .form-links a:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(31,69,214,.35) !important; }
+#msg { font-size: 13px !important; font-weight: 600 !important; margin-top: 14px !important; }
+.illustration-section { padding: 12px !important; }
+.illustration-video { background: var(--ui-navy); }
+#btn-refresh:hover { color: #334155 !important; }
+.swal2-popup { font-family: var(--ui-font) !important; }
+@media (max-width: 768px) {
+  .login-card { max-width: 380px !important; width: calc(100% - 32px) !important; border-radius: 16px !important; }
+  .form-section { padding: 36px 24px 28px !important; }
+}
+/* v8: ruang sentuh di HP */
+@media (max-width: 768px) {
+  .toggle-password { padding: 14px 12px !important; right: 26px !important; }
+  .forgot-link, a[onclick*="lupa" i], a[href*="lupa" i] { display: inline-flex; align-items: center; min-height: 40px; }
+  input { font-size: 16px !important; }
+}
+@media (max-width: 768px) {
+  #btn-refresh { min-width: 44px !important; min-height: 44px !important; display: inline-flex !important; align-items: center; justify-content: center; top: 8px !important; right: 8px !important; }
+  #rememberMe { width: 18px !important; height: 18px !important; }
+}
+
+</style>
+<!-- /UI A+ -->
+</head>
+<body>
+
+<div class="login-card">
+    <button id="btn-refresh" 
+        onclick="tampilkanTransition(); window.top.location.href = './?p=index';" 
+        style="position:absolute; top:15px; right:20px; background:transparent; border:none; cursor:pointer; color:#94a3b8; font-size:1.2rem; z-index:10; transition: color 0.3s;" 
+        title="Refresh Halaman">
+    <i class="fa-solid fa-rotate-right"></i>
+</button>
+  
+  <div class="illustration-section">
+        <!-- Panel visual pengganti video (hanya tampilan) -->
+        <div class="login-hero" aria-hidden="true">
+            <span class="login-hero-bar"></span>
+            <h2 class="login-hero-title">Kelola aset kantor dalam satu tempat</h2>
+            <ul class="login-hero-list">
+                <li><span class="login-hero-ico"><i class="fa-solid fa-boxes-stacked"></i></span>Inventaris aset per kategori dan lokasi</li>
+                <li><span class="login-hero-ico"><i class="fa-solid fa-screwdriver-wrench"></i></span>Jadwal dan riwayat perawatan</li>
+                <li><span class="login-hero-ico"><i class="fa-solid fa-qrcode"></i></span>Label QR untuk cek aset di lapangan</li>
+            </ul>
+        </div>
+        <div class="illustration-caption">
+            <strong>Manajemen Aset</strong>
+            <span>PDAM Amerta Dayan Gunung</span>
+        </div>
+        <!-- <img src="https://plus.unsplash.com/premium_photo-1661443781814-333019eaad2d?q=80&w=951&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Inventory Illustration" class="illustration-image"> -->
+    </div>
+
+    <div class="form-section">
+        <div class="brand-logo">
+            <img src="https://lh3.googleusercontent.com/d/1WZf3C8nJouNyu_Wld0W87hJhw4R4y724" alt="Logo">
+            
+            <h5 class="login-title">Sistem Manajemen Aset</h5>
+            <p class="login-subtitle">Silakan login untuk melanjutkan</p>
+            </div>
+
+
+
+        <div class="input-group">
+            <label class="field-label" for="user">Username</label>
+            <div class="input-wrapper">
+                <input type="text" id="user" placeholder="Username" autocomplete="username" aria-label="Username" onkeydown="cekEnter(event)">
+                <i class="fa-solid fa-user input-icon"></i>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label class="field-label" for="pass">Password</label>
+            <div class="input-wrapper">
+                <input type="password" id="pass" placeholder="Password" autocomplete="current-password" aria-label="Password" onkeydown="cekEnter(event)">
+                <i class="fa-solid fa-eye toggle-password" id="eyeIcon" onclick="togglePassword()" role="button" aria-label="Tampilkan/sembunyikan password" title="Tampilkan password"></i>
+                <i class="fa-solid fa-lock input-icon"></i>
+            </div>
+        </div>
+
+        <div class="form-links" style="display: flex; justify-content: space-between; align-items: center;">
+            <label style="color: var(--text-light); display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                <input type="checkbox" id="rememberMe" style="width: auto; margin: 0; cursor: pointer;"> Ingat saya
+            </label>
+            <a onclick="lupaPassword()" role="button" tabindex="0">Lupa password?</a>
+        </div>
+
+        <button class="btn-login" id="btnLogin" onclick="login()">Masuk</button>
+        <p id="msg" role="status" aria-live="polite"></p>
+    </div>
+</div>
+
+<script>
+    
+    // ✅ AUTO REDIRECT JIKA USER SUDAH LOGIN (ANTI-BACK & ANTI-CACHE)
+    function cegahKembaliKeLogin() {
+        var role = localStorage.getItem("session_role");
+        // SESI SERVER: hanya dialihkan jika ada token sesi (login sebelum pembaruan harus login ulang sekali)
+        if (role && localStorage.getItem("session_token")) {
+            var urlTujuan = './?p=' + (role === 'admin' ? 'admin' : 'user');
+            window.top.location.replace(urlTujuan);
+        }
+    }
+    
+    // Jalankan saat halaman dimuat
+    cegahKembaliKeLogin(); 
+    
+    // Cegah paksa jika browser memuat halaman dari memori riwayat (bfcache)
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+            cegahKembaliKeLogin();
+        }
+    });
+
+// Auto-fill Username saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', function() {
+        try { localStorage.removeItem("saved_password"); } catch (e) {} // bersihkan password lama yang pernah tersimpan
+        if (localStorage.getItem("remember_me") === "true") {
+            document.getElementById("user").value = localStorage.getItem("saved_username") || "";
+            // KEAMANAN: password tidak lagi disimpan di browser ("Ingat saya" hanya mengingat username)
+            if (document.getElementById("rememberMe")) {
+                document.getElementById("rememberMe").checked = true;
+            }
+        }
+    });
+
+    // --- FUNGSI EXISTING TETAP SAMA ---
+    function togglePassword() {
+        var p = document.getElementById("pass");
+        var icon = document.getElementById("eyeIcon");
+        p.type = p.type === "password" ? "text" : "password";
+        icon.classList.toggle("fa-eye"); 
+        icon.classList.toggle("fa-eye-slash");
+    }
+
+    function cekEnter(e) { if (e.key === "Enter") login(); }
+
+    function login() {
+        var userValue = document.getElementById("user").value.trim();
+        var passValue = document.getElementById("pass").value.trim();
+        var btn = document.getElementById("btnLogin");
+        var msg = document.getElementById("msg");
+
+        if(!userValue || !passValue) { msg.className = "is-warn"; msg.innerText = "Isi bidang kosong!"; return; }
+
+        msg.style.color = "#e11d48";
+        msg.className = "is-loading";
+        msg.innerText = "Memproses..."; btn.disabled = true;
+
+        var payload = JSON.stringify({ action: "login", username: userValue, password: passValue, token: SECURITY_TOKEN });
+
+        google.script.run.withSuccessHandler(function(response) {
+            var data = JSON.parse(response);
+            if (data.status === "success") {
+               localStorage.setItem("session_user", userValue); 
+               localStorage.setItem("session_role", data.role);
+               localStorage.setItem("session_nama", data.nama);
+               localStorage.setItem("session_token", data.session_token); // SESI SERVER
+               
+               // Logika Remember Me (Baru)
+               var rememberCb = document.getElementById("rememberMe");
+               if (rememberCb && rememberCb.checked) {
+                   localStorage.setItem("saved_username", userValue);
+                   localStorage.removeItem("saved_password"); // KEAMANAN: password tidak disimpan
+                   localStorage.setItem("remember_me", "true");
+               } else {
+                   localStorage.removeItem("saved_username");
+                   localStorage.removeItem("saved_password");
+                   localStorage.setItem("remember_me", "false");
+               }
+               
+               msg.style.color = "#10b981"; 
+               msg.className = "is-ok";
+               msg.innerText = "Login Berhasil! Mengalihkan...";
+                document.getElementById("pageTransition").classList.add("active");
+                google.script.run.catatLogBackground("LOGIN", "Berhasil masuk ke sistem", userValue, data.nama, data.role, data.session_token);
+                var urlTujuan = './?p=' + (data.role === 'admin' ? 'admin' : 'user');
+                setTimeout(function() { window.top.location.replace(urlTujuan); }, 800);
+                setTimeout(function() {
+                    var fallback = document.getElementById("fallback-container");
+                    if(fallback) {
+                        fallback.innerHTML = '<a href="' + urlTujuan + '" target="_top" class="modern-fallback-btn">Lanjutkan secara manual <i class="fa-solid fa-arrow-right"></i></a>';
+                        fallback.style.opacity = "1";
+                    }
+                }, 1500);
+
+            } else if (data.status === "blocked") {
+                msg.style.color = "#e11d48";
+                msg.className = "is-error";
+                msg.innerText = "Akun Terblokir.";
+                btn.disabled = false;
+                Swal.fire({
+                    title: 'Akses Ditolak',
+                    text: data.msg,
+                    iconHtml: dsIconHtml('user-lock'),
+                    customClass: dsSwal('bad'),
+                    confirmButtonText: 'Tutup',
+                    buttonsStyling: false,
+                    confirmButtonColor: '#1f45d6'
+                });
+            } else {
+                msg.style.color = "#e11d48";
+                msg.className = "is-error";
+                msg.innerText = (data.msg || "Username/Password Salah!"); 
+                btn.disabled = false; 
+            }
+        }).loginUser(payload);
+    }
+
+    // --- TAMBAHAN FUNGSI LUPA PASSWORD ---
+    function lupaPassword() {
+    Swal.fire({
+        title: 'Lupa Password?',
+        text: "Masukkan Username Anda untuk memeriksa status reset.",
+        input: 'text',
+        inputPlaceholder: 'Ketik Username di sini...',
+        showCancelButton: true,
+        confirmButtonText: 'Cek / Kirim Request',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#1f45d6',
+        cancelButtonColor: '#94a3b8',
+        iconHtml: dsIconHtml('key'),
+        customClass: dsSwal('info')
+    }).then((result) => {
+        if (result.isConfirmed) {
+            if (!result.value || result.value.trim() === "") {
+                return Swal.fire({
+                    iconHtml: dsIconHtml('triangle-exclamation'), title: 'Peringatan', text: 'Username tidak boleh kosong!',
+                    confirmButtonColor: '#1f45d6', customClass: dsSwal('att')
+                });
+            }
+            
+            let usernameInput = result.value.trim();
+            
+            // Tampilan Animasi Loading Modern
+            Swal.fire({ 
+                title: 'Memeriksa Data', 
+                html: '<div class="modern-loader-container"><div class="modern-spinner"></div><span class="ds-loader-text">Mohon tunggu sebentar...</span></div>',
+                showConfirmButton: false,
+                allowOutsideClick: false,
+                customClass: { popup: 'modern-swal-popup', title: 'modern-swal-title' }
+            });
+
+            // Cek status ke Backend
+            var payload = JSON.stringify({ action: "cek_lupa_password", username: usernameInput, token: SECURITY_TOKEN });
+            
+            google.script.run.withSuccessHandler(function(response) {
+                var data = JSON.parse(response);
+                
+                // 1. PENANGANAN RESPON AKUN TERBLOKIR
+                if (data.status === "blocked") {
+                    Swal.fire({
+                        iconHtml: dsIconHtml('user-lock'), title: 'Akun Terblokir', text: data.msg,
+                        confirmButtonColor: '#1f45d6', confirmButtonText: 'Tutup',
+                        customClass: dsSwal('bad')
+                    });
+                } 
+                else if (data.status === "requested" || data.status === "pending") {
+                    Swal.fire({
+                        iconHtml: dsIconHtml(data.status === "pending" ? 'hourglass-half' : 'paper-plane'), title: 'Info Status', text: data.msg,
+                        confirmButtonColor: '#1f45d6', confirmButtonText: 'Tutup',
+                        customClass: dsSwal(data.status === "pending" ? 'att' : 'info')
+                    });
+                } 
+                else if (data.status === "error") {
+                    Swal.fire({
+                        iconHtml: dsIconHtml('circle-exclamation'), title: 'Gagal', text: data.msg,
+                        confirmButtonColor: '#1f45d6', confirmButtonText: 'Tutup',
+                        customClass: dsSwal('bad')
+                    });
+                } 
+                else if (data.status === "approved") {
+                    // Popup Input Password Baru Modern
+                    Swal.fire({
+                        title: 'Buat Password Baru',
+                        iconHtml: dsIconHtml('lock'),
+                        html: 
+                            '<p class="ds-swal-note">Permintaan Anda disetujui. Masukkan kode reset 6 angka yang diberikan admin, lalu password baru.</p>' +
+                            '<input id="swal-kode-reset" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" class="swal2-input modern-swal-input" placeholder="Kode reset dari admin (6 angka)" aria-label="Kode reset dari admin">' +
+                            '<div class="ds-pass-wrap">' +
+                            '   <input id="swal-pass1" type="password" class="swal2-input modern-swal-input" placeholder="Password Baru (Min 4 karakter)" autocomplete="new-password" aria-label="Password baru">' +
+                            '   <span id="toggle-pass1" class="ds-eye" role="button" tabindex="0" aria-label="Tampilkan atau sembunyikan password"><i class="fa-solid fa-eye"></i></span>' +
+                            '</div>' +
+                            '<div class="ds-pass-wrap">' +
+                            '   <input id="swal-pass2" type="password" class="swal2-input modern-swal-input" placeholder="Konfirmasi Password Baru" autocomplete="new-password" aria-label="Konfirmasi password baru">' +
+                            '   <span id="toggle-pass2" class="ds-eye" role="button" tabindex="0" aria-label="Tampilkan atau sembunyikan konfirmasi password"><i class="fa-solid fa-eye"></i></span>' +
+                            '</div>',
+                        focusConfirm: false,
+                        confirmButtonText: 'Simpan Password',
+                        confirmButtonColor: '#1f45d6',
+                        customClass: dsSwal('info'),
+                        didOpen: () => {
+                            // Fungsi untuk toggle intip password
+                            const setupToggle = (inputId, iconId) => {
+                                const input = document.getElementById(inputId);
+                                const icon = document.getElementById(iconId);
+                                var ganti = () => {
+                                    var ikon = icon.querySelector('i');
+                                    if (input.type === 'password') {
+                                        input.type = 'text';
+                                        if (ikon) ikon.className = 'fa-solid fa-eye-slash'; // mata dicoret saat password terlihat
+                                    } else {
+                                        input.type = 'password';
+                                        if (ikon) ikon.className = 'fa-solid fa-eye'; // mata terbuka saat disembunyikan
+                                    }
+                                };
+                                icon.addEventListener('click', ganti);
+                                icon.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ganti(); } });
+                            };
+                            setupToggle('swal-pass1', 'toggle-pass1');
+                            setupToggle('swal-pass2', 'toggle-pass2');
+                        },
+                        preConfirm: () => {
+                            const kodeReset = (document.getElementById('swal-kode-reset').value || '').replace(/\s+/g, '');
+                            const pass1 = document.getElementById('swal-pass1').value;
+                            const pass2 = document.getElementById('swal-pass2').value;
+                            if (!/^\d{6}$/.test(kodeReset)) Swal.showValidationMessage('Masukkan kode reset 6 angka dari admin!');
+                            else if (pass1.length < 4) Swal.showValidationMessage('Password minimal 4 karakter!');
+                            else if (pass1 !== pass2) Swal.showValidationMessage('Konfirmasi password tidak cocok!');
+                            return { password: pass1, kode: kodeReset };
+                        }
+                    }).then((res) => {
+                        if (res.isConfirmed) {
+                            // Tampilan Loading saat Menyimpan
+                            Swal.fire({ 
+                                title: 'Menyimpan Password', 
+                                html: '<div class="modern-loader-container"><div class="modern-spinner"></div><span class="ds-loader-text">Memperbarui keamanan akun Anda...</span></div>',
+                                showConfirmButton: false, allowOutsideClick: false,
+                                customClass: { popup: 'modern-swal-popup', title: 'modern-swal-title' }
+                            });
+
+                            var savePayload = JSON.stringify({ action: "simpan_password_baru", username: usernameInput, password: res.value.password, kode: res.value.kode, token: SECURITY_TOKEN });
+                            
+                            google.script.run.withSuccessHandler(function(saveRes) {
+                                var saveData = JSON.parse(saveRes);
+                                if (saveData.status === "success") {
+                                    // Pesan Sukses Modern
+                                    Swal.fire({
+                                        iconHtml: dsIconHtml('circle-check'), title: 'Berhasil!', text: saveData.msg,
+                                        confirmButtonColor: '#1f45d6', confirmButtonText: 'Login Sekarang',
+                                        customClass: dsSwal('ok')
+                                    });
+                                } else {
+                                    Swal.fire({
+                                        iconHtml: dsIconHtml('circle-exclamation'), title: 'Oops!', text: saveData.msg,
+                                        confirmButtonColor: '#1f45d6', confirmButtonText: 'Tutup',
+                                        customClass: dsSwal('bad')
+                                    });
+                                }
+                            }).doPostManual(savePayload);
+                        }
+                    });
+                }
+            }).doPostManual(payload);
+        }
+    });
+}
+
+
+function tampilkanTransition() {
+    const overlay = document.getElementById('pageTransition');
+    if (overlay) {
+        overlay.classList.add('active'); // Menampilkan overlay
+        // Pastikan overlay terlihat menutupi semua
+        overlay.style.transition = 'opacity 0.4s ease'; 
+    }
+}
+    
+</script>
+
+
+<script>
+    // Memblokir Klik Kanan
+    document.addEventListener('contextmenu', event => event.preventDefault());
+
+    // Memblokir tombol F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U
+    document.onkeydown = function(e) {
+      if(event.keyCode == 123) { return false; }
+      if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) { return false; }
+      if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) { return false; }
+      if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) { return false; }
+    }
+  </script>
+
+
+<!-- === TAMBAHAN EFEK TRANSISI LOGIN === -->
+<style>
+    .page-transition-overlay {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        /* Latar belakang gradient yang bernapas seperti cahaya di dalam air */
+        background: linear-gradient(-45deg, #ffffff, #f0f9ff, #e0f2fe, #ffffff);
+        background-size: 300% 300%;
+        animation: waterGradient 6s ease-in-out infinite;
+        z-index: 999999;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        opacity: 0; visibility: hidden;
+        transition: opacity 0.4s ease, visibility 0.4s ease;
+        overflow: hidden; /* Mencegah elemen air tumpah keluar layar */
+        background: #ffffff; /* Ubah menjadi warna yang senada dengan latar belakang aplikasi */
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    
+    @keyframes waterGradient {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    /* ANIMASI AIR MENGALIR (OMBAK) DI BAGIAN BAWAH */
+    .water-waves {
+        position: absolute;
+        bottom: 0; left: 0; width: 100%; height: 100%;
+        z-index: -1; /* Berada di belakang logo dan teks */
+        overflow: hidden;
+        pointer-events: none;
+    }
+    
+    /* Menggunakan trik manipulasi border-radius raksasa yang berputar untuk menciptakan ombak */
+    .water-waves::before, .water-waves::after {
+        content: '';
+        position: absolute;
+        width: 200vw; height: 200vw;
+        bottom: -185vw; /* Kedalaman air */
+        left: -50vw;
+        background: rgba(43, 89, 255, 0.05); /* Biru PDAM transparan (gelombang belakang) */
+        border-radius: 43%;
+        animation: spin-wave 12s linear infinite;
+    }
+    
+    .water-waves::after {
+        background: rgba(14, 165, 233, 0.07); /* Biru cyan transparan (gelombang depan) */
+        border-radius: 40%;
+        animation: spin-wave 16s linear infinite reverse; /* Berputar ke arah sebaliknya */
+        bottom: -188vw;
+    }
+
+    @keyframes spin-wave {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .page-transition-overlay.active { opacity: 1; visibility: visible; }
+    
+    .page-transition-logo {
+        width: 220px; 
+        height: auto;
+        margin-bottom: 35px;
+        filter: drop-shadow(0 15px 25px rgba(0,0,0,0.08)); 
+        /* Efek mengapung di atas air */
+        animation: float-logo 3s infinite ease-in-out;
+    }
+    
+    @keyframes float-logo {
+        0% { transform: translateY(0px) scale(0.98); opacity: 0.9; }
+        50% { transform: translateY(-12px) scale(1.02); opacity: 1; }
+        100% { transform: translateY(0px) scale(0.98); opacity: 0.9; }
+    }
+
+    .modern-transition-loader {
+        width: 42px; height: 42px;
+        border: 4px solid rgba(43, 89, 255, 0.1);
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin-loader 1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+        margin-bottom: 15px;
+    }
+    @keyframes spin-loader { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    .page-transition-text {
+        font-size: 15px; font-weight: 600; color: #475569;
+        letter-spacing: 1px;
+    }
+
+    .loading-dots::after { content: ''; animation: dots 1.5s steps(4, end) infinite; }
+    @keyframes dots { 0%, 20% { content: ''; } 40% { content: '.'; } 60% { content: '..'; } 80%, 100% { content: '...'; } }
+
+    #fallback-container { margin-top: 30px; opacity: 0; transition: opacity 0.6s ease; }
+    
+    .modern-fallback-btn {
+        background: #ffffff; color: var(--primary);
+        border: 1px solid #c7d2fe;
+        padding: 10px 24px; border-radius: 50px;
+        font-size: 13px; font-weight: 700; text-decoration: none;
+        display: inline-flex; align-items: center; gap: 8px;
+        box-shadow: 0 4px 15px rgba(43, 89, 255, 0.1);
+        transition: all 0.2s;
+    }
+    .modern-fallback-btn:hover { background: var(--primary); color: #ffffff; transform: translateY(-2px); }
+</style>
+
+<style id="ds-login">
+/* =====================================================================
+   LOGIN: satu sistem desain dengan aplikasi (token --a-*), Lock Screen, dan pop-up notifikasi.
+   Hanya tampilan; fungsi login, lupa password, dan alur backend tidak diubah.
+   ===================================================================== */
+:root {
+  --a-font: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --a-navy: #0e1e3f; --a-navy-line: #253a68; --a-side-muted: #93a0bd; --a-amber: #f5b700;
+  --a-blue: #1f45d6; --a-blue-hover: #1838b3; --a-blue-soft: #eef2ff;
+  --a-ink: #101828; --a-text: #3d4757; --a-muted: #6b7588; --a-bg: #f6f7f9; --a-line: #e4e7ec; --a-head: #fafbfc; --a-input: #d6dbe3;
+  --a-ok: #1f7a4d; --a-ok-bg: #ecf6f0; --a-warn: #9a5b00; --a-warn-bg: #fdf4e3; --a-bad: #b42318; --a-bad-bg: #fdeeec;
+  --a-r: 8px; --a-r-lg: 12px;
+  --a-focus: 0 0 0 3px rgba(31, 69, 214, .25);
+  --a-pop: 0 12px 32px -8px rgba(16, 24, 40, .18), 0 2px 6px rgba(16, 24, 40, .06);
+  --ds-ease: cubic-bezier(.2, .7, .2, 1);
+  --primary: #1f45d6; /* token lama (kuning) diarahkan ke biru aplikasi */
+}
+@keyframes dsRise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes dsSpin { to { transform: rotate(360deg); } }
+
+/* ---------- Kartu login ---------- */
+.login-card {
+  max-width: 780px !important; min-height: 470px; border-radius: var(--a-r-lg) !important;
+  box-shadow: var(--a-pop) !important; animation: dsRise .26s var(--ds-ease) both;
+}
+.illustration-section { position: relative; padding: 12px !important; }
+.illustration-video { border-radius: var(--a-r) !important; box-shadow: none !important; }
+.illustration-caption {
+  position: absolute; left: 24px; right: 24px; bottom: 24px; padding: 12px 14px; display: flex; flex-direction: column; line-height: 1.3;
+  background: rgba(14, 30, 63, .9); border: 1px solid var(--a-navy-line); border-radius: var(--a-r); color: #fff;
+}
+.illustration-caption strong { font-size: .92rem; font-weight: 700; }
+.illustration-caption span { font-size: .76rem; color: var(--a-side-muted); }
+.illustration-caption { z-index: 2; }
+
+/* ---------- Panel visual pengganti video ---------- */
+.login-hero {
+  position: relative; flex: 1; display: flex; flex-direction: column; gap: 22px; overflow: hidden;
+  padding: 30px 28px 110px; border-radius: var(--a-r); color: #fff;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(31, 69, 214, .55) 0%, rgba(31, 69, 214, 0) 60%),
+    linear-gradient(160deg, #13285a 0%, var(--a-navy) 70%);
+}
+.login-hero::after { /* motif gelombang air tipis */
+  content: ''; position: absolute; left: -10%; right: -10%; bottom: -30%; height: 70%; opacity: .18; pointer-events: none;
+  background: repeating-radial-gradient(ellipse at 50% 100%, transparent 0 18px, var(--a-side-muted) 18px 19px);
+}
+.login-hero-bar { display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--a-amber); }
+.login-hero-title { position: relative; z-index: 1; margin: 0; max-width: 16ch; font: 700 1.35rem/1.3 var(--a-font); letter-spacing: -.01em; color: #fff; }
+.login-hero-list { position: relative; z-index: 1; list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.login-hero-list li { display: flex; align-items: center; gap: 10px; font: 500 .86rem/1.35 var(--a-font); color: #d7deef; }
+.login-hero-ico {
+  flex: none; width: 30px; height: 30px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, .08); border: 1px solid var(--a-navy-line); color: var(--a-amber); font-size: .8rem;
+}
+
+.form-section { padding: 48px 40px 36px !important; }
+.brand-logo { text-align: left !important; margin-bottom: 26px !important; }
+.brand-logo img { width: 52px !important; }
+.login-title { font-size: 1.25rem !important; font-weight: 700 !important; color: var(--a-ink) !important; margin: 14px 0 4px !important; letter-spacing: -0.015em; }
+.login-subtitle { font-size: .86rem !important; color: var(--a-muted) !important; font-weight: 400 !important; }
+
+/* ---------- Form ---------- */
+.field-label { display: block; margin: 0 0 6px; font-size: .8rem; font-weight: 600; color: var(--a-ink); }
+.input-group { margin-bottom: 16px !important; }
+.input-group input {
+  height: 44px; padding: 0 44px 0 40px !important; border: 1px solid var(--a-input) !important; border-radius: var(--a-r) !important;
+  background: #fff !important; color: var(--a-ink) !important; font: 400 .92rem var(--a-font) !important; box-sizing: border-box;
+  transition: border-color .15s, box-shadow .15s !important;
+}
+.input-group input::placeholder { color: var(--a-muted) !important; opacity: .75; }
+.input-group input:focus { border-color: var(--a-blue) !important; box-shadow: var(--a-focus) !important; }
+.input-icon { left: 14px !important; right: auto !important; color: var(--a-muted) !important; font-size: .9rem !important; pointer-events: none; }
+.toggle-password {
+  right: 4px !important; width: 36px; height: 36px; padding: 0 !important; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--a-muted) !important; font-size: .95rem !important; transition: color .15s, background-color .15s;
+}
+.toggle-password:hover { color: var(--a-ink) !important; background: var(--a-head); }
+.form-links { margin: 0 0 20px !important; font-size: .82rem !important; }
+.form-links label { color: var(--a-text) !important; font-weight: 500; }
+.form-links input[type="checkbox"] { accent-color: var(--a-blue); }
+.form-links a { color: var(--a-blue) !important; font-weight: 600; display: inline-flex; align-items: center; min-height: 32px; }
+.form-links a:hover { text-decoration: underline; }
+
+.btn-login {
+  height: 44px; padding: 0 14px !important; border-radius: var(--a-r) !important; background: var(--a-blue) !important; color: #fff !important;
+  font: 600 .9rem var(--a-font) !important; box-shadow: none !important; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-login:hover { background: var(--a-blue-hover) !important; opacity: 1 !important; }
+.btn-login:disabled { opacity: 1 !important; background: var(--a-blue-hover) !important; cursor: progress; }
+.btn-login:disabled::after { content: ''; width: 14px; height: 14px; border: 2px solid rgba(255, 255, 255, .4); border-top-color: #fff; border-radius: 50%; animation: dsSpin .7s linear infinite; }
+.btn-login:focus-visible, .input-group input:focus-visible, .form-links a:focus-visible { outline: none; box-shadow: var(--a-focus) !important; }
+
+/* ---------- Pesan status (#msg) ---------- */
+#msg { min-height: 0 !important; margin-top: 14px !important; font-size: .82rem !important; font-weight: 500 !important; line-height: 1.45; text-align: left !important; border-radius: var(--a-r); }
+#msg:empty { display: none; }
+#msg.is-error, #msg.is-warn, #msg.is-ok, #msg.is-loading { padding: 9px 12px; border: 1px solid transparent; animation: dsRise .18s var(--ds-ease) both; }
+#msg.is-error   { background: var(--a-bad-bg);  color: var(--a-bad) !important; }
+#msg.is-warn    { background: var(--a-warn-bg); color: var(--a-warn) !important; }
+#msg.is-ok      { background: var(--a-ok-bg);   color: var(--a-ok) !important; }
+#msg.is-loading { background: var(--a-head);    color: var(--a-muted) !important; border-color: var(--a-line); }
+#msg.is-error::before, #msg.is-warn::before, #msg.is-ok::before { font: var(--fa-font-solid, normal 900 1em/1 'Font Awesome 6 Free'); margin-right: 8px; }
+#msg.is-error::before { content: '\f06a'; } #msg.is-warn::before { content: '\f071'; } #msg.is-ok::before { content: '\f058'; }
+
+/* ---------- Tombol refresh (ikon) ---------- */
+#btn-refresh {
+  top: 10px !important; right: 12px !important; width: 36px; height: 36px; border-radius: var(--a-r) !important;
+  display: inline-flex !important; align-items: center; justify-content: center; font-size: 1rem !important; color: var(--a-muted) !important;
+  transition: color .15s, background-color .15s !important;
+}
+#btn-refresh:hover { color: var(--a-ink) !important; background: var(--a-head) !important; }
+#btn-refresh:focus-visible { outline: none; box-shadow: var(--a-focus); }
+
+/* ---------- Dialog (SweetAlert): lupa password, akun diblokir, status ---------- */
+.swal2-popup.modern-swal-popup {
+  width: min(26rem, calc(100vw - 32px)) !important; padding: 24px !important; border: 1px solid var(--a-line);
+  border-radius: var(--a-r-lg) !important; box-shadow: var(--a-pop) !important; background: #fff; font-family: var(--a-font) !important;
+}
+.modern-swal-title { margin: 0 !important; padding: 0 !important; font-size: 1.1rem !important; font-weight: 700 !important; color: var(--a-ink) !important; line-height: 1.3; }
+.modern-swal-popup .swal2-html-container { margin: 8px 0 0 !important; padding: 0 !important; font-size: .86rem !important; line-height: 1.55; color: var(--a-text) !important; }
+.swal2-icon.ds-swal-icon {
+  width: 44px !important; height: 44px !important; margin: 0 auto 14px !important; border: 0 !important; border-radius: var(--a-r) !important;
+  display: flex !important; align-items: center; justify-content: center; font-size: 1.15rem !important; animation: none !important;
+}
+.ds-swal-icon .swal2-icon-content { font-size: 1.15rem !important; line-height: 1; }
+.ds-tone-bad  { background: var(--a-bad-bg) !important;   color: var(--a-bad) !important; }
+.ds-tone-att  { background: var(--a-warn-bg) !important;  color: var(--a-warn) !important; }
+.ds-tone-ok   { background: var(--a-ok-bg) !important;    color: var(--a-ok) !important; }
+.ds-tone-info { background: var(--a-blue-soft) !important; color: var(--a-blue) !important; }
+
+.swal2-input.modern-swal-input {
+  width: 100% !important; height: 44px !important; margin: 16px 0 0 !important; padding: 0 14px !important; box-sizing: border-box !important;
+  border: 1px solid var(--a-input) !important; border-radius: var(--a-r) !important; background: #fff !important; box-shadow: none !important;
+  font: 400 .92rem var(--a-font) !important; color: var(--a-ink) !important; text-align: left !important; transition: border-color .15s, box-shadow .15s !important;
+}
+.swal2-input.modern-swal-input:focus { border-color: var(--a-blue) !important; box-shadow: var(--a-focus) !important; }
+.ds-swal-note { margin: 0 0 4px; font-size: .86rem; line-height: 1.55; color: var(--a-text); }
+.ds-pass-wrap { position: relative; margin-top: 12px; }
+.ds-pass-wrap .modern-swal-input { margin: 0 !important; padding-right: 44px !important; }
+.ds-eye {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 6px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--a-muted); font-size: .95rem; transition: color .15s, background-color .15s;
+}
+.ds-eye:hover { color: var(--a-ink); background: var(--a-head); }
+.ds-eye:focus-visible { outline: none; box-shadow: var(--a-focus); }
+
+.swal2-actions { margin: 20px 0 0 !important; width: 100%; gap: 8px; flex-direction: row-reverse; flex-wrap: nowrap; }
+.modern-swal-btn {
+  flex: 1; min-height: 44px; margin: 0 !important; padding: 0 16px !important; border-radius: var(--a-r) !important; box-shadow: none !important;
+  border: 1px solid var(--a-blue) !important; background: var(--a-blue) !important; color: #fff !important;
+  font: 600 .88rem var(--a-font) !important; cursor: pointer; transition: background-color .15s;
+}
+.modern-swal-btn:hover { background: var(--a-blue-hover) !important; border-color: var(--a-blue-hover) !important; }
+.swal2-cancel.modern-swal-btn { background: #fff !important; color: var(--a-ink) !important; border-color: var(--a-input) !important; }
+.swal2-cancel.modern-swal-btn:hover { background: var(--a-head) !important; }
+.modern-swal-btn:focus-visible { outline: none; box-shadow: var(--a-focus) !important; }
+.swal2-validation-message {
+  margin: 12px 0 0 !important; padding: 9px 12px !important; border-radius: var(--a-r) !important; justify-content: flex-start !important;
+  background: var(--a-bad-bg) !important; color: var(--a-bad) !important; font-size: .82rem !important; font-weight: 500 !important; text-align: left;
+}
+.swal2-validation-message::before { background: var(--a-bad) !important; }
+
+.modern-loader-container { margin: 18px 0 4px !important; }
+.modern-spinner { width: 34px !important; height: 34px !important; border: 3px solid var(--a-line) !important; border-top-color: var(--a-blue) !important; margin-bottom: 12px !important; animation: dsSpin .8s linear infinite !important; }
+.ds-loader-text { color: var(--a-muted); font-size: .84rem; }
+
+/* ---------- Transisi setelah login ---------- */
+.page-transition-overlay { background: var(--a-bg) !important; animation: none !important; }
+.water-waves { display: none !important; }
+.page-transition-logo { width: 84px !important; margin-bottom: 20px !important; filter: none !important; animation: none !important; }
+.modern-transition-loader { width: 30px !important; height: 30px !important; border: 3px solid var(--a-line) !important; border-top-color: var(--a-blue) !important; margin-bottom: 12px !important; animation: dsSpin .8s linear infinite !important; }
+.page-transition-text { font-size: .88rem !important; font-weight: 600 !important; color: var(--a-text) !important; letter-spacing: 0 !important; }
+.modern-fallback-btn { border: 1px solid var(--a-input) !important; border-radius: var(--a-r) !important; color: var(--a-blue) !important; box-shadow: none !important; padding: 10px 16px !important; font-size: .84rem !important; }
+.modern-fallback-btn:hover { background: var(--a-blue) !important; color: #fff !important; transform: none !important; }
+
+/* ---------- Responsif ---------- */
+@media (max-width: 768px) {
+  .login-card { max-width: 400px !important; min-height: 0; }
+  .form-section { padding: 36px 24px 28px !important; }
+  .input-group input { font-size: 16px !important; } /* cegah zoom otomatis iOS */
+  .toggle-password { right: 4px !important; padding: 0 !important; }
+  .swal2-popup.modern-swal-popup { padding: 20px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-card, #msg, .btn-login:disabled::after, .modern-spinner, .modern-transition-loader { animation: none !important; }
+}
+</style>
+
+<div class="page-transition-overlay" id="pageTransition">
+    <div class="water-waves"></div>
+    
+    <img src="https://lh3.googleusercontent.com/d/1WZf3C8nJouNyu_Wld0W87hJhw4R4y724" alt="Logo" class="page-transition-logo">
+    <div class="modern-transition-loader"></div>
+    <div class="page-transition-text">Memuat dasbor<span class="loading-dots"></span></div>
+    <div id="fallback-container"></div>
+</div>
+<!-- === SELESAI TAMBAHAN EFEK === -->
+<!-- TOKEN UI (audit UI/UX 2026-12-14): dimuat paling akhir --><style id="ui-token">
+/* ==========================================================================
+   TOKEN UI DASAR (audit UI/UX 2026-12-14) - dipakai halaman user, admin, login, scan
+   --------------------------------------------------------------------------
+   Hanya CSS. Tidak mengubah ID, kelas, atribut, fungsi JavaScript, atau data.
+   Semua aturan tampilan dibungkus @media screen sehingga hasil cetak tidak berubah.
+   ========================================================================== */
+
+/* ---------- 1. Token (satu sumber nilai) ---------- */
+:root {
+  /* warna */
+  --u-ink: #101828;      /* teks utama */
+  --u-text: #3d4757;     /* teks isi */
+  --u-muted: #5b6474;    /* teks sekunder, kontras +-6,2:1 di atas putih */
+  --u-muted-2: #64748b;  /* pengganti abu pucat #94a3b8 (+-4,8:1) */
+  --u-line: #e4e7ec;
+  --u-bg: #f6f7f9;
+  --u-blue: #1f45d6;
+  --u-navy: #0e1e3f;
+  --u-amber: #f5b700;
+  --u-ok: #1f7a4d;  --u-ok-bg: #ecf6f0;
+  --u-warn: #9a5b00; --u-warn-bg: #fdf4e3;
+  --u-bad: #b42318;  --u-bad-bg: #fdeeec;
+  /* huruf: 12,5 / 13,5 / 14 / 16 / 20 / 24 px */
+  --u-fs-min: .78125rem; --u-fs-sm: .84375rem; --u-fs: .875rem; --u-fs-md: 1rem; --u-fs-lg: 1.25rem; --u-fs-xl: 1.5rem;
+  /* jarak */
+  --u-s1: 4px; --u-s2: 8px; --u-s3: 12px; --u-s4: 16px; --u-s5: 24px;
+  /* sudut */
+  --u-r-sm: 6px; --u-r: 8px; --u-r-lg: 12px;
+  /* fokus */
+  --u-focus: 0 0 0 3px rgba(31, 69, 214, .32);
+
+  /* lapisan A+ memakai token yang sama */
+  --a-muted: var(--u-muted);
+  --text-muted: var(--u-muted);
+  --a-r: var(--u-r); --a-r-lg: var(--u-r-lg); --b-r: var(--u-r);
+}
+body.dark-mode { --a-muted: #94a3b8; --text-muted: #94a3b8; --u-muted: #94a3b8; --u-muted-2: #a3b1c6; }
+
+/* ---------- 3. Ukuran huruf minimum untuk gaya inline di HTML buatan JS ---------- */
+@media screen {
+[style*="font-size:0.55rem"]:not(i),
+[style*="font-size: 0.55rem"]:not(i),
+[style*="font-size:.55rem"]:not(i),
+[style*="font-size: .55rem"]:not(i),
+[style*="font-size:0.6rem"]:not(i),
+[style*="font-size: 0.6rem"]:not(i),
+[style*="font-size:.6rem"]:not(i),
+[style*="font-size: .6rem"]:not(i),
+[style*="font-size:0.62rem"]:not(i),
+[style*="font-size: 0.62rem"]:not(i),
+[style*="font-size:.62rem"]:not(i),
+[style*="font-size: .62rem"]:not(i),
+[style*="font-size:0.65rem"]:not(i),
+[style*="font-size: 0.65rem"]:not(i),
+[style*="font-size:.65rem"]:not(i),
+[style*="font-size: .65rem"]:not(i),
+[style*="font-size:0.68rem"]:not(i),
+[style*="font-size: 0.68rem"]:not(i),
+[style*="font-size:.68rem"]:not(i),
+[style*="font-size: .68rem"]:not(i),
+[style*="font-size:0.7rem"]:not(i),
+[style*="font-size: 0.7rem"]:not(i),
+[style*="font-size:.7rem"]:not(i),
+[style*="font-size: .7rem"]:not(i),
+[style*="font-size:0.72rem"]:not(i),
+[style*="font-size: 0.72rem"]:not(i),
+[style*="font-size:.72rem"]:not(i),
+[style*="font-size: .72rem"]:not(i),
+[style*="font-size:0.73rem"]:not(i),
+[style*="font-size: 0.73rem"]:not(i),
+[style*="font-size:.73rem"]:not(i),
+[style*="font-size: .73rem"]:not(i),
+[style*="font-size:0.74rem"]:not(i),
+[style*="font-size: 0.74rem"]:not(i),
+[style*="font-size:.74rem"]:not(i),
+[style*="font-size: .74rem"]:not(i),
+[style*="font-size:0.75rem"]:not(i),
+[style*="font-size: 0.75rem"]:not(i),
+[style*="font-size:.75rem"]:not(i),
+[style*="font-size: .75rem"]:not(i),
+[style*="font-size:0.76rem"]:not(i),
+[style*="font-size: 0.76rem"]:not(i),
+[style*="font-size:.76rem"]:not(i),
+[style*="font-size: .76rem"]:not(i),
+[style*="font-size:10px"]:not(i),
+[style*="font-size: 10px"]:not(i),
+[style*="font-size:11px"]:not(i),
+[style*="font-size: 11px"]:not(i),
+[style*="font-size:12px"]:not(i),
+[style*="font-size: 12px"]:not(i) { font-size: var(--u-fs-min) !important; }
+}
+
+/* ---------- 4. Abu pucat #94a3b8 dipakai sebagai teks -> abu terbaca (mode terang) ---------- */
+@media screen {
+body:not(.dark-mode) [style*="color:#94a3b8"]:not(i),
+body:not(.dark-mode) [style*="color: #94a3b8"]:not(i),
+body:not(.dark-mode) [style*="color: rgb(148, 163, 184)"]:not(i) { color: var(--u-muted-2) !important; }
+}
+
+/* ---------- 6. Penanda fokus keyboard untuk elemen yang belum punya ---------- */
+@media screen {
+:is(a, button, summary, [role="button"], [tabindex]:not([tabindex="-1"]), input[type="checkbox"], input[type="radio"]):focus-visible:not(.btn-action):not(.btn):not(.modern-btn):not(.swal2-styled):not(.aset-card-btn):not(.ui-btn):not(.ui-ibtn):not(.ui-hbtn):not(.ui-link) {
+  outline: 2px solid var(--u-blue) !important; outline-offset: 2px !important;
+}
+body.dark-mode :is(a, button, summary, [role="button"], [tabindex]:not([tabindex="-1"]), input[type="checkbox"], input[type="radio"]):focus-visible { outline-color: #8aa4ff !important; }
+}
+
+
+/* ==========================================================================
+   TOKEN UI HALAMAN LOGIN (audit UI/UX 2026-12-14) - dimuat paling akhir, setelah
+   shared_css_token_dasar. Hanya CSS; dibungkus @media screen (cetak aman).
+   Untuk membatalkan: hapus baris include file ini dan shared_css_token_dasar.
+   ========================================================================== */
+
+/* ---------- Ukuran huruf minimum 12,5 px (kelas CSS halaman ini) ---------- */
+@media screen {
+.form-links,
+.illustration-caption span { font-size: var(--u-fs-min) !important; }
+}
+
+</style><!-- /TOKEN UI -->
+</body>
+
+
+<!--style>
+  .fade-overlay {
+    position: fixed;
+    top: 0; 
+    left: 0; 
+    width: 100%; 
+    height: 100%;
+    background-color: #0b0914; /* DIUBAH MENJADI GELAP SESUAI PORTAL */
+    z-index: 999999;
+    transition: opacity 0.8s ease-out;
+    pointer-events: none; 
+  }
+</style> 
+
+<div class="fade-overlay" id="pageLoadOverlay"></div>  -->
+
+<script>
+  // Saat seluruh elemen halaman tujuan sudah selesai dimuat
+  window.addEventListener('load', function() {
+    // Beri sedikit jeda agar transisi terlihat mulus
+    setTimeout(function() {
+      const overlay = document.getElementById('pageLoadOverlay');
+      if(overlay) {
+        // Pudarkan overlay penutup
+        overlay.style.opacity = '0';
+        
+        // Hapus elemen overlay dari HTML setelah transisi selesai (800ms) agar tidak memberatkan memori
+        setTimeout(() => overlay.remove(), 800);
+      }
+    }, 150); 
+  });
+</script>
+</html>

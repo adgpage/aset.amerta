@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; frame-src 'self' blob: data: https://drive.google.com https://docs.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ASET">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <script>window.PWA_HALAMAN = "scan";</script>
+    <script src="pwa-config.js"></script>
+    <script src="pwa-jembatan.js"></script>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Aset</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        var ASET_ID   = (new URLSearchParams(location.search).get("kode") || "").replace(/[^a-zA-Z0-9_-]/g, ""); /* PWA: penyaring sama dengan Router.js */
+        var SCRIPT_URL = (window.PWA_CONFIG && PWA_CONFIG.execUrl) || "";
+        var TANGGAL_ACUAN_UMUR = ((window.PWA_INFO && PWA_INFO.tanggalAcuanUmur) || ""); // Umur Aset: tanggal server (WITA)
+    </script>
+    <script>
+/**
+ * MODUL BERSAMA: perhitungan UMUR ASET (satu-satunya sumber rumus).
+ * Dipakai halaman (hitungUmurAset, hitungUmurAsetJaringan, halaman scan) dan server
+ * (dist/UmurAset.js dibuat otomatis saat build → normalizeRow, ekspor bulanan, pembaruan kolom bulanan).
+ *
+ * Aturan (keputusan pemilik 17/12/2026):
+ *  - Dasar: Tahun Perolehan saja.
+ *  - Format diterima: dd/mm/yyyy (1–2 digit; pemisah / . -), yyyy-mm-dd, "15 Januari 2015",
+ *    "Mei 2024" (dihitung dari tanggal 1), "2019" (dihitung dari 1 Januari).
+ *  - Tanggal tidak valid (31/02/2020, 00/00/0000) atau kosong → "-". Masa depan → "Belum Masuk".
+ *  - Hasil: "X Th. Y Bln. Z H." / "Hari ini" (format lama tidak berubah).
+ *  - Tanggal acuan: parameter acuan (Date atau "yyyy-MM-dd"); bila kosong di halaman memakai
+ *    TANGGAL_ACUAN_UMUR (tanggal server WITA saat halaman dibuka), selain itu tanggal perangkat.
+ */
+(function (root) {
+    var BULAN = { januari: 0, februari: 1, maret: 2, april: 3, mei: 4, juni: 5, juli: 6, agustus: 7, september: 8, oktober: 9, november: 10, desember: 11 };
+
+    function bersihkan(v) {
+        if (v === null || v === undefined) return '';
+        return v.toString().replace(/&#x27;|&#39;/g, '').replace(/'/g, '').replace(/\s+/g, ' ').trim();
+    }
+    function tanggalSah(y, m, d) {
+        if (!(y >= 1900 && y <= 2200) || !(m >= 0 && m <= 11) || !(d >= 1 && d <= 31)) return null;
+        var dt = new Date(y, m, d);
+        return (dt.getFullYear() === y && dt.getMonth() === m && dt.getDate() === d) ? dt : null;
+    }
+    /** Tahun Perolehan → Date (00:00) atau null bila kosong/tidak valid */
+    function keTanggal(tahun) {
+        var s = bersihkan(tahun), x;
+        if (!s || s === '-') return null;
+        s = s.replace(/\s+\d{1,2}:\d{2}(:\d{2})?$/, ''); // buang jam bila ada
+        if ((x = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/))) return tanggalSah(+x[3], +x[2] - 1, +x[1]);
+        if ((x = s.match(/^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})$/))) return tanggalSah(+x[1], +x[2] - 1, +x[3]);
+        if ((x = s.match(/^(\d{1,2}) ([A-Za-z]+) (\d{4})$/)) && BULAN.hasOwnProperty(x[2].toLowerCase())) return tanggalSah(+x[3], BULAN[x[2].toLowerCase()], +x[1]);
+        if ((x = s.match(/^([A-Za-z]+) (\d{4})$/)) && BULAN.hasOwnProperty(x[1].toLowerCase())) return tanggalSah(+x[2], BULAN[x[1].toLowerCase()], 1);
+        if ((x = s.match(/^(\d{4})$/))) return tanggalSah(+x[1], 0, 1);
+        return null;
+    }
+    function keAcuan(acuan) {
+        var a = acuan;
+        if (a === undefined || a === null || a === '') {
+            try { if (typeof TANGGAL_ACUAN_UMUR !== 'undefined' && TANGGAL_ACUAN_UMUR) a = TANGGAL_ACUAN_UMUR; } catch (e) {}
+        }
+        var x;
+        if (typeof a === 'string' && (x = a.match(/^(\d{4})-(\d{2})-(\d{2})$/))) return new Date(+x[1], +x[2] - 1, +x[3]);
+        var d = (a instanceof Date || (a && typeof a.getTime === 'function')) ? new Date(a.getTime()) : new Date();
+        d.setHours(0, 0, 0, 0);
+        return d;
+    }
+    /** Umur aset dari Tahun Perolehan pada tanggal acuan */
+    function hitung(tahun, acuan) {
+        var tgl = keTanggal(tahun);
+        if (!tgl) return '-';
+        var today = keAcuan(acuan);
+        if (today < tgl) return 'Belum Masuk';
+        var years = today.getFullYear() - tgl.getFullYear();
+        var months = today.getMonth() - tgl.getMonth();
+        var days = today.getDate() - tgl.getDate();
+        if (days < 0) { months--; days += new Date(today.getFullYear(), today.getMonth(), 0).getDate(); }
+        if (months < 0) { years--; months += 12; }
+        var hasil = [];
+        if (years > 0) hasil.push(years + ' Th.');
+        if (months > 0) hasil.push(months + ' Bln.');
+        if (days > 0) hasil.push(days + ' H.');
+        return hasil.length ? hasil.join(' ') : 'Hari ini';
+    }
+
+    var api = { hitung: hitung, keTanggal: keTanggal };
+    root.UmurAset = api;
+    if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
+
+    </script>
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 60%, #f0fdf4 100%);
+            min-height: 100vh;
+            color: #1e293b;
+            padding: 20px 16px 40px;
+        }
+
+        .wrap { max-width: 680px; margin: 0 auto; }
+
+        /* ── STATE: Loading & Error ── */
+        .state-box {
+            background: white;
+            border-radius: 24px;
+            padding: 60px 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(43,89,255,0.08);
+        }
+
+        .spinner {
+            width: 52px; height: 52px;
+            border: 4px solid #e2e8f0;
+            border-top-color: #2b59ff;
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── CARD ── */
+        .card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(43,89,255,0.1);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        /* ── Header gradient ── */
+        .card-header {
+            background: linear-gradient(135deg, #2b59ff 0%, #1a3fcc 100%);
+            padding: 28px 24px 22px;
+            position: relative;
+            overflow: hidden;
+        }
+        .card-header::before {
+            content:''; position:absolute;
+            top:-40px; right:-40px;
+            width:140px; height:140px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50%;
+        }
+        .card-header::after {
+            content:''; position:absolute;
+            bottom:-30px; left:20%;
+            width:90px; height:90px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+        .card-header-inner { position: relative; z-index: 1; }
+
+        .header-label {
+            font-size: 0.65rem; font-weight: 800;
+            color: rgba(255,255,255,0.55);
+            text-transform: uppercase; letter-spacing: 0.12em;
+            margin-bottom: 10px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .asset-nama {
+            font-size: 1.45rem; font-weight: 800;
+            color: white; line-height: 1.2;
+            letter-spacing: -0.3px; margin-bottom: 12px;
+        }
+        .header-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+        .pill {
+            background: rgba(255,255,255,0.18);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem; font-weight: 700;
+        }
+        .pill-kode { font-family: monospace; background: rgba(255,255,255,0.25); }
+
+        /* ── Status bar ── */
+        .status-bar {
+            padding: 12px 20px;
+            display: flex; align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #f1f5f9;
+            flex-wrap: wrap; gap: 8px;
+        }
+        .badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 16px; border-radius: 50px;
+            font-weight: 800; font-size: 0.82rem;
+        }
+        .badge-baik     { background: #dcfce7; color: #16a34a; }
+        .badge-perbaikan{ background: #fef3c7; color: #d97706; }
+        .badge-rusak    { background: #fee2e2; color: #dc2626; }
+        .badge-tanah    { background: #ede9fe; color: #6d28d9; }
+        .badge-bangunan { background: #e0f2fe; color: #0369a1; }
+
+        .lokasi-chip {
+            font-size: 0.75rem; font-weight: 700; color: #64748b;
+            display: flex; align-items: center; gap: 5px;
+        }
+
+        /* ── Photo ── */
+        .section { padding: 18px 20px; border-bottom: 1px solid #f1f5f9; }
+        .section-title {
+            font-size: 0.68rem; font-weight: 800;
+            color: #94a3b8; text-transform: uppercase;
+            letter-spacing: 0.06em; margin-bottom: 12px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .photo-scroll {
+            display: flex; gap: 10px;
+            overflow-x: auto; padding-bottom: 6px;
+            scrollbar-width: thin;
+        }
+        .photo-thumb {
+            flex-shrink: 0;
+            width: 110px; height: 110px;
+            border-radius: 14px; object-fit: cover;
+            border: 2px solid #e2e8f0;
+            cursor: zoom-in;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .photo-thumb:hover {
+            transform: scale(1.04);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+        /* ── Info grid ── */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 18px 20px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .info-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 11px 13px;
+        }
+        .info-item.full { grid-column: span 2; }
+        .info-lbl {
+            font-size: 0.62rem; font-weight: 800;
+            color: #94a3b8; text-transform: uppercase;
+            letter-spacing: 0.05em; margin-bottom: 4px;
+        }
+        .info-val {
+            font-size: 0.85rem; font-weight: 700;
+            color: #1e293b; word-break: break-word; line-height: 1.4;
+        }
+
+        /* ── Histori / timeline ── */
+        .timeline { border-left: 2px solid #f1f5f9; margin-left: 6px; padding-left: 16px; }
+        .tl-item { position: relative; margin-bottom: 12px; }
+        .tl-item::before {
+            content:''; position:absolute;
+            left:-21px; top:5px;
+            width:9px; height:9px;
+            background: #3b82f6; border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 0 0 1px #e2e8f0;
+        }
+        .tl-date {
+            font-size: 0.65rem; color: #94a3b8;
+            font-weight: 800; margin-bottom: 3px;
+            display: flex; align-items: center; gap: 4px;
+        }
+        .tl-text { font-size: 0.82rem; color: #334155; font-weight: 600; line-height: 1.4; }
+
+        /* ── QR section ── */
+        .qr-section {
+            text-align: center;
+            padding: 22px 20px;
+            background: #f8fafc;
+            border-top: 1px solid #f1f5f9;
+        }
+        .qr-img {
+            width: 130px; height: 130px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            background: white;
+        }
+
+        /* ── Print button ── */
+        .action-bar {
+            padding: 16px 20px;
+            display: flex; justify-content: center; gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn-cetak {
+            background: #2b59ff; color: white;
+            border: none; border-radius: 14px;
+            padding: 13px 28px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem; font-weight: 700;
+            cursor: pointer;
+            display: inline-flex; align-items: center; gap: 8px;
+            box-shadow: 0 8px 20px rgba(43,89,255,0.28);
+            transition: all 0.2s;
+        }
+        .btn-cetak:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(43,89,255,0.38); }
+
+        /* ── Lightbox ── */
+        .lightbox {
+            position: fixed; inset: 0;
+            background: rgba(10,15,30,0.92);
+            z-index: 9999;
+            display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(6px);
+        }
+        .lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 14px; }
+        .lb-close {
+            position: fixed; top: 18px; right: 18px;
+            color: white; background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 50%; width: 42px; height: 42px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; cursor: pointer; transition: 0.2s;
+        }
+        .lb-close:hover { background: rgba(255,255,255,0.25); }
+
+        /* ── Responsive ── */
+        @media (max-width: 480px) {
+            .info-grid { grid-template-columns: 1fr; }
+            .info-item.full { grid-column: span 1; }
+            .asset-nama { font-size: 1.2rem; }
+        }
+
+        /* ── Print ── */
+        @media print {
+            body { background: white; padding: 0; }
+            .no-print { display: none !important; }
+            .card { box-shadow: none; border: 1px solid #e2e8f0; }
+            .card-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .info-item { border: 1px solid #e2e8f0 !important; background: #f8fafc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+
+<!-- UI A+ -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style id="ui-aplus">
+/* =====================================================================
+   TEMA A+ "TIRTA NAVY" — Halaman hasil scan (hanya tampilan; alur scan & data tidak diubah)
+   ===================================================================== */
+body { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important; background: #f6f7f9 !important; color: #3d4757 !important; padding: 0 0 32px !important; }
+.ui-scan-top { background: #0e1e3f; color: #fff; padding: 14px 18px 56px; }
+.ui-scan-top .in { max-width: 680px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+.ui-scan-top b { display: block; font-size: .86rem; }
+.ui-scan-top small { display: block; font-size: .74rem; color: #93a0bd; }
+.wrap { margin-top: -42px !important; padding: 0 14px; }
+.card, .state-box { border-radius: 14px !important; box-shadow: none !important; border: 1px solid #e4e7ec; }
+.card-header { background: #fff !important; padding: 18px 18px 6px !important; }
+.card-header::before, .card-header::after { display: none !important; }
+.header-label { color: #6b7588 !important; letter-spacing: 0 !important; text-transform: none !important; font-weight: 500 !important; font-size: .78rem !important; }
+.header-label i { display: none; }
+.asset-nama { color: #101828 !important; font-size: 1.35rem !important; font-weight: 700 !important; letter-spacing: -.015em; }
+.pill { background: #f1f3f6 !important; color: #101828 !important; border-radius: 6px !important; font-weight: 600 !important; }
+.pill-kode { font-family: inherit !important; font-variant-numeric: tabular-nums; }
+.status-bar { background: #fff !important; border-bottom: 1px solid #f1f3f5 !important; padding: 10px 18px 16px !important; }
+.badge { border-radius: 6px !important; font-weight: 600 !important; }
+.badge-baik { background: #ecf6f0 !important; color: #1f7a4d !important; }
+.badge-perbaikan { background: #fdf4e3 !important; color: #9a5b00 !important; }
+.badge-rusak { background: #fdeeec !important; color: #b42318 !important; }
+.lokasi-chip { background: transparent !important; color: #101828 !important; font-weight: 600 !important; }
+.lokasi-chip i { color: #6b7588 !important; }
+.section { padding: 16px 18px !important; border-bottom: 1px solid #f1f3f5 !important; }
+.section-title { color: #101828 !important; letter-spacing: 0 !important; text-transform: none !important; font-size: .86rem !important; font-weight: 700 !important; }
+.section-title i { display: none; }
+.photo-thumb { border-radius: 9px !important; box-shadow: none !important; border: 1px solid #e4e7ec !important; }
+.info-grid { display: block !important; padding: 4px 0 !important; background: #fff; }
+.info-item { display: flex !important; justify-content: space-between; align-items: baseline; gap: 14px; background: transparent !important; border: 0 !important; border-bottom: 1px solid #f1f3f5 !important; border-radius: 0 !important; padding: 11px 18px !important; }
+.info-lbl { color: #6b7588 !important; text-transform: none !important; letter-spacing: 0 !important; font-size: .84rem !important; font-weight: 500 !important; flex: none; }
+.info-val { color: #101828 !important; font-weight: 600 !important; text-align: right; font-size: .9rem !important; }
+.timeline { border-left: 1px solid #e4e7ec !important; }
+.tl-item::before { background: #0e1e3f !important; box-shadow: 0 0 0 3px #fff !important; }
+.tl-date { color: #6b7588 !important; font-weight: 500 !important; }
+.tl-text { color: #101828 !important; }
+.qr-section { background: #fff !important; }
+.spinner { border-top-color: #1f45d6 !important; }
+@media print { .ui-scan-top { display: none; } .wrap { margin-top: 0 !important; } }
+#stateError { padding: 32px 22px 24px !important; text-align: center; }
+#stateError > i { width: 56px; height: 56px; line-height: 56px; border-radius: 14px; background: #fdf4e3; color: #9a5b00 !important; font-size: 1.5rem !important; margin: 0 auto 14px !important; display: block; }
+#stateError h2 { font-size: 1.2rem !important; font-weight: 700 !important; color: #101828 !important; }
+#stateError p { color: #6b7588 !important; font-size: .9rem !important; }
+.ui-err-code { margin-top: 16px; background: #f6f7f9; border-radius: 8px; padding: 10px 12px; text-align: left; }
+.ui-err-code small { display: block; font-size: .75rem; color: #6b7588; }
+.ui-err-code b { font-weight: 700; color: #101828; word-break: break-all; font-variant-numeric: tabular-nums; }
+.ui-err-steps { margin-top: 16px; text-align: left; border-top: 1px solid #f1f3f5; padding-top: 14px; font-size: .88rem; color: #3d4757; }
+.ui-err-steps b { color: #101828; }
+.ui-err-steps ol { margin: 6px 0 0; padding-left: 18px; line-height: 1.7; }
+.ui-err-reload { margin-top: 18px; width: 100%; height: 46px; border: 0; border-radius: 9px; background: #1f45d6; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.ui-err-reload:hover { background: #1838b3; }
+#stateLoading { padding: 48px 20px !important; }
+
+</style>
+<!-- /UI A+ -->
+</head>
+<body>
+<!-- UI A+ --><div class="ui-scan-top no-print"><div class="in"><i class="fa-solid fa-droplet" style="color:#f5b700;font-size:1.25rem;" aria-hidden="true"></i><div><b>PDAM Amerta Dayan Gunung</b><small>Kartu aset · tampilan publik, hanya baca</small></div></div></div><!-- /UI A+ -->
+<div class="wrap">
+
+    <!-- Loading -->
+    <div id="stateLoading" class="state-box">
+        <div class="spinner"></div>
+        <div style="font-weight:700;color:#475569;">Memuat data aset...</div>
+        <div style="font-size:0.78rem;color:#94a3b8;margin-top:6px;">Harap tunggu sebentar</div>
+    </div>
+
+    <!-- Error -->
+    <div id="stateError" class="state-box" style="display:none;">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size:3rem;color:#ef4444;display:block;margin-bottom:16px;"></i>
+        <h2 style="margin-bottom:10px;color:#1e293b;">Aset Tidak Ditemukan</h2>
+        <p id="errMsg" style="color:#64748b;font-size:0.9rem;line-height:1.6;">ID aset tidak valid atau data telah dihapus.</p>
+    </div>
+
+    <!-- Content -->
+    <div id="mainContent" style="display:none;">
+
+        <div class="card">
+
+            <!-- Header -->
+            <div class="card-header">
+                <div class="card-header-inner">
+                    <div class="header-label">
+                        <i class="fa-solid fa-layer-group"></i> KARTU ASET / INVENTARIS
+                    </div>
+                    <div class="asset-nama" id="asNama"></div>
+                    <div class="header-pills">
+                        <span class="pill pill-kode" id="asKode"></span>
+                        <span class="pill" id="asKategori"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status bar -->
+            <div class="status-bar">
+                <span id="asBadge" class="badge"></span>
+                <div class="lokasi-chip">
+                    <i class="fa-solid fa-location-dot" style="color:#ef4444;"></i>
+                    <span id="asLokasi"></span>
+                </div>
+            </div>
+
+            <!-- Foto -->
+            <div id="fotoSection" class="section" style="display:none;">
+                <div class="section-title"><i class="fa-regular fa-images"></i> Dokumentasi Foto</div>
+                <div class="photo-scroll" id="fotoContainer"></div>
+            </div>
+
+            <!-- Info grid -->
+            <div class="info-grid" id="infoGrid"></div>
+
+            <!-- Histori -->
+            <div id="historiSection" class="section" style="display:none;">
+                <div class="section-title"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Terbaru</div>
+                <div class="timeline" id="historiContainer"></div>
+            </div>
+
+            <!-- QR -->
+            <div class="qr-section no-print">
+                <div class="section-title" style="justify-content:center;margin-bottom:14px;">
+                    <i class="fa-solid fa-qrcode"></i> QR Code Aset Ini
+                </div>
+                <img id="qrImg" class="qr-img" src="" alt="QR Code">
+                <div style="font-size:0.72rem;color:#94a3b8;margin-top:10px;font-weight:600;">Scan untuk membagikan halaman ini</div>
+            </div>
+
+            <!-- Action -->
+        <!--    <div class="action-bar no-print">
+                <button class="btn-cetak" onclick="window.print()">
+                    <i class="fa-solid fa-print"></i> Cetak Kartu Aset
+                </button>
+            </div>
+        -->
+
+        </div>
+
+        <!-- Footer -->
+        <div class="no-print" style="text-align:center;font-size:0.73rem;color:#94a3b8;font-weight:600;padding:8px;">
+            <i class="fa-solid fa-shield-halved" style="color:#2b59ff;"></i>
+            Sistem Manajemen Aset &mdash; Tampilan Read-Only
+        </div>
+    </div>
+
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" class="lightbox no-print" style="display:none;" onclick="tutupLightbox()">
+    <div class="lb-close" onclick="tutupLightbox()"><i class="fa-solid fa-xmark"></i></div>
+    <img id="lbImg" src="" alt="">
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><!-- ✅ v29b: QR lokal -->
+<script>
+// ==========================================================================
+// ✅ v29b: QR LOKAL — gambar QR dibuat di peramban dengan qrcodejs (tanpa api.qrserver.com).
+// Isi QR TIDAK berubah. ECC "L" = bawaan api.qrserver.com, sehingga kepadatan pola sama dengan QR lama.
+// Bila qrcodejs gagal dimuat / galat, dikembalikan tautan api.qrserver.com yang SAMA PERSIS dengan sebelumnya.
+// Dipakai halaman pengguna & halaman pindai.
+// ==========================================================================
+(function (global) {
+  var _simpan = {}; // teks|ukuran|tepi → data URL (sekali gambar per halaman)
+
+  // Tautan lama, ditulis persis seperti sebelum v29b (parameter margin hanya bila dulu ada)
+  function _tautanLama(teks, ukuran, tepi) {
+    return 'https://api.qrserver.com/v1/create-qr-code/?size=' + ukuran + 'x' + ukuran +
+      (tepi === null || tepi === undefined ? '' : '&margin=' + tepi) +
+      '&data=' + encodeURIComponent(teks);
+  }
+
+  // Model QR (matriks kotak) dari qrcodejs, ECC L
+  function _modelQr(teks) {
+    var QR = global.QRCode;
+    if (typeof QR !== 'function' || !QR.CorrectLevel) return null;
+    var wadah = document.createElement('div'); // tidak ditempel ke halaman
+    var q = new QR(wadah, { text: teks, width: 256, height: 256, correctLevel: QR.CorrectLevel.L });
+    if (q && q._oQRCode && typeof q._oQRCode.getModuleCount === 'function') return { model: q._oQRCode };
+    var kanvas = wadah.querySelector('canvas'); // cadangan: kanvas buatan qrcodejs
+    return kanvas ? { kanvas: kanvas } : null;
+  }
+
+  /**
+   * Gambar QR untuk atribut src <img>.
+   * @param {string} teks  isi QR (tautan pindai)
+   * @param {number} ukuran  sisi gambar dalam piksel (sama dengan size= lama)
+   * @param {number=} tepi  tepi putih dalam piksel (sama dengan margin= lama; kosong = bawaan 1)
+   * @return {string} data URL PNG, atau tautan api.qrserver.com lama bila tidak bisa dibuat lokal
+   */
+  function qrGambarUrl(teks, ukuran, tepi) {
+    teks = (teks === null || teks === undefined) ? '' : String(teks);
+    var kunci = teks + '|' + ukuran + '|' + tepi;
+    if (_simpan[kunci]) return _simpan[kunci];
+    var hasil = null;
+    try {
+      var m = _modelQr(teks);
+      if (m) {
+        var t = (tepi === null || tepi === undefined) ? 1 : Math.max(0, +tepi);
+        var c = document.createElement('canvas');
+        c.width = c.height = ukuran;
+        var g = c.getContext('2d');
+        g.fillStyle = '#ffffff'; g.fillRect(0, 0, ukuran, ukuran);
+        if (m.model) {
+          var n = m.model.getModuleCount();
+          var px = Math.max(1, Math.floor((ukuran - 2 * t) / n)); // kotak berukuran bulat agar tajam
+          var awal = Math.floor((ukuran - px * n) / 2);
+          g.fillStyle = '#000000';
+          for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) {
+            if (m.model.isDark(r, k)) g.fillRect(awal + k * px, awal + r * px, px, px);
+          }
+        } else {
+          g.imageSmoothingEnabled = false;
+          g.drawImage(m.kanvas, t, t, ukuran - 2 * t, ukuran - 2 * t);
+        }
+        hasil = c.toDataURL('image/png');
+        if (!/^data:image\/png/.test(hasil)) hasil = null;
+      }
+    } catch (e) { hasil = null; }
+    if (!hasil) return _tautanLama(teks, ukuran, tepi); // cadangan: cara lama, tidak disimpan
+    _simpan[kunci] = hasil;
+    return hasil;
+  }
+
+  global.qrGambarUrl = qrGambarUrl;
+})(window);
+
+</script>
+<script>
+// ── Helpers ──────────────────────────────────────────────────
+function esc(s) { return (s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function hitungUmur(tgl) {
+    // ✅ v22: rumus terpusat (user_js_33_umur_aset.html) — sama dengan halaman aset & server
+    return UmurAset.hitung(tgl);
+}
+
+function formatRp(v) {
+    if (!v||v==='-') return '-';
+    var n = v.toString().replace(/[^0-9]/g,'');
+    return n ? 'Rp. '+n.replace(/\B(?=(\d{3})+(?!\d))/g,'.') : v;
+}
+
+// ── Init ──────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', function() {
+    if (!ASET_ID) {
+        tampilError('Tidak ada ID aset pada URL. Pastikan QR Code yang Anda scan valid.');
+        return;
+    }
+    google.script.run
+        .withSuccessHandler(function(res) {
+            document.getElementById('stateLoading').style.display = 'none';
+            if (!res) { tampilError('Aset dengan ID <b>'+esc(ASET_ID)+'</b> tidak ditemukan.'); return; }
+            render(res);
+        })
+        .withFailureHandler(function() {
+            tampilError('Gagal memuat data dari server. Coba lagi nanti.');
+        })
+        .getAsetPublikById(ASET_ID);
+});
+
+function tampilError(msg) {
+    document.getElementById('stateLoading').style.display = 'none';
+    document.getElementById('stateError').style.display = 'block';
+    document.getElementById('errMsg').innerHTML = msg;
+}
+
+// ── Render ────────────────────────────────────────────────────
+function render(result) {
+    var menu = result.menu;
+    var r    = result.data;
+
+    
+    // Header
+if (menu === 'tanah') {
+    document.getElementById('asNama').innerText = r[3] || '-'; // Menggunakan Luas & Satuan (r[3]) untuk Tanah
+    // Mengubah REG-AST menjadi No. Voucer (r[4]) khusus untuk menu tanah
+    document.getElementById('asKode').innerText     = r[4] || '-'; 
+} else {
+    document.getElementById('asNama').innerText = r[2] || '-'; // Tetap menggunakan r[2] untuk aset lain
+    document.getElementById('asKode').innerText     = r[1] || ('ID: '+r[0]);
+}
+document.getElementById('asKategori').innerText = (menu === 'jaringan' && (!r[5] || r[5] === '-')) ? 'Jaringan Perpipaan' : (r[5] || menu); // ✅ v30
+
+    // Lokasi bar
+if (menu === 'tanah') {
+    // Hanya mengambil bagian depan sebelum garis miring (r[8] saja, contoh: "Bayan")
+    document.getElementById('asLokasi').innerText = r[8] || '-';
+    // Menggeser posisi lokasi ke sebelah kanan wrapper-nya
+    document.querySelector('.lokasi-chip').style.marginLeft = 'auto';
+} else {
+    var lok = (r[8]||'-') + (r[9]&&r[9]!=='-'?' / '+r[9]:'');
+    document.getElementById('asLokasi').innerText = lok;
+    document.querySelector('.lokasi-chip').style.marginLeft = '0'; // default untuk non-tanah
+}
+
+    // Badge / status
+    var badge = document.getElementById('asBadge');
+    // scan.html — dalam fungsi render(result)
+if (menu === 'tanah') {
+    // Tampilkan kondisi aktual tanah dari r[15]
+    var kondisiTanah = r[15] && r[15] !== '-' ? r[15] : 'Baik';
+    setBadgeKondisi(badge, kondisiTanah);
+} else if (menu === 'bangunan') {
+    setBadgeKondisi(badge, r[11]);
+} else if (menu === 'jaringan') {
+    badge.style.display = 'none'; // ✅ v30 (N5): Jaringan tidak punya kolom kondisi
+} else {
+    setBadgeKondisi(badge, r[11]);
+}
+
+    // Foto
+    var urlStr = r[10] || '';
+    if (urlStr && urlStr !== '-') {
+        var urls = urlStr.split(',').map(function(u){return u.trim();}).filter(Boolean);
+        // File non-gambar (PDF/ZIP/Office, ditandai parameter &ft=) tidak ditampilkan sebagai foto di halaman scan
+        urls = urls.filter(function(u){ return !/[?&]ft=[a-z0-9]+/.test(u); });
+        urls = urls.slice(0, 3); // Batasi maksimal 3 foto pertama
+        if (urls.length) {
+            var fc = document.getElementById('fotoContainer');
+            urls.forEach(function(u) {
+                var img = document.createElement('img');
+                img.src = u; img.className = 'photo-thumb';
+                img.onerror = function(){ this.style.display='none'; };
+                img.onclick = function(){ bukaLightbox(u); };
+                fc.appendChild(img);
+            });
+            document.getElementById('fotoSection').style.display = 'block';
+        }
+    }
+
+    // Info grid
+    buildInfoGrid(r, menu);
+
+    // Histori
+    var his = (menu !== 'bangunan') ? (r[14] || '') : '';
+if (his && his !== '-') {
+    var lines = his.split(' || ').filter(function(l){return l.trim();});
+        var lines = his.split(' || ').filter(function(l){return l.trim();});
+        lines.sort(function(a,b){
+            var mA=a.match(/^\[(\d{2})\/(\d{2})\/(\d{4})/),mB=b.match(/^\[(\d{2})\/(\d{2})\/(\d{4})/);
+            if(!mA)return -1;if(!mB)return 1;
+            return new Date(mB[3],mB[2]-1,mB[1])-new Date(mA[3],mA[2]-1,mA[1]);
+        });
+        var show = lines.slice(0,3);
+        var hc = document.getElementById('historiContainer');
+        show.forEach(function(line){
+            var match = line.match(/^\[(.*?)\] (.*)$/);
+            var div = document.createElement('div'); div.className = 'tl-item';
+            if (match) {
+                div.innerHTML = '<div class="tl-date"><i class="fa-regular fa-calendar"></i>'+esc(match[1].substring(0,10))+'</div><div class="tl-text">'+esc(match[2])+'</div>';
+            } else {
+                div.innerHTML = '<div class="tl-text">'+esc(line)+'</div>';
+            }
+            hc.appendChild(div);
+        });
+        var totalHis = (typeof result.jumlahHistori === 'number' && result.jumlahHistori > lines.length) ? result.jumlahHistori : lines.length; // ✅ v30 (N3)
+        if (totalHis > 3) {
+            var more = document.createElement('div');
+            more.style.cssText = 'font-size:0.7rem;color:#0284c7;font-weight:800;background:#e0f2fe;padding:4px 10px;border-radius:6px;display:inline-block;margin-top:6px;';
+            more.innerHTML = '<i class="fa-solid fa-list-ul"></i> +'+(totalHis-3)+' riwayat lainnya';
+            hc.appendChild(more);
+        }
+        document.getElementById('historiSection').style.display = 'block';
+    }
+
+    // QR
+    var scanUrl = SCRIPT_URL + '?p=scan&kode=' + encodeURIComponent(r[0]);
+    document.getElementById('qrImg').src = qrGambarUrl(scanUrl, 200, 8); // ✅ v29b: QR lokal (cadangan: api.qrserver.com)
+
+    // Show
+    document.getElementById('mainContent').style.display = 'block';
+}
+
+function setBadgeKondisi(el, kondisi) {
+    var k = (kondisi||'Baik').toString().toLowerCase();
+    if (k.includes('rusak')) {
+        el.className='badge badge-rusak';
+        el.innerHTML='<i class="fa-solid fa-triangle-exclamation"></i> '+(kondisi||'Rusak');
+    } else if (k.includes('perbaikan')) {
+        el.className='badge badge-perbaikan';
+        el.innerHTML='<i class="fa-solid fa-screwdriver-wrench"></i> '+(kondisi||'Perbaikan');
+    } else {
+        el.className='badge badge-baik';
+        el.innerHTML='<i class="fa-solid fa-circle-check"></i> '+(kondisi||'Baik');
+    }
+}
+
+function addInfo(grid, label, value, full) {
+    if (!value || value === '-') return;
+    var d = document.createElement('div');
+    d.className = 'info-item' + (full ? ' full' : '');
+    d.innerHTML = '<div class="info-lbl">'+label+'</div><div class="info-val">'+esc(value)+'</div>';
+    grid.appendChild(d);
+}
+
+function buildInfoGrid(r, menu) {
+    var g = document.getElementById('infoGrid');
+    if (menu === 'tanah') {
+        addInfo(g,'📏 Luas & Satuan', r[3]);
+        addInfo(g,'📝 Uraian Tanah', r[2], true);
+        addInfo(g,'📋 No. Voucer', r[4]);
+        addInfo(g,'🏷️ Kategori', r[5]);
+        addInfo(g,'📅 Tahun Perolehan', r[6]);
+        addInfo(g,'📜 Tahun Sertifikat', r[7]);
+        // ✅ v30 (N1-C): Nilai Aset, Bukti Kepemilikan, Posisi Sertifikat, Posisi FC/Scan tidak ditampilkan di halaman publik
+        addInfo(g,'📍 Lokasi', r[8]);
+        var scParts = (r[13]||'').split('|||');
+        var peta = scParts[1]||'';
+        if (peta&&/^https?:\/\//i.test(peta.trim())) {
+            var d=document.createElement('div');d.className='info-item';
+            d.innerHTML='<div class="info-lbl">🗺️ Peta Lokasi</div><div class="info-val"><a href="'+peta+'" target="_blank" style="color:#2b59ff;font-weight:700;text-decoration:none;"><i class="fa-solid fa-map-location-dot"></i> Buka Peta</a></div>';
+            g.appendChild(d);
+        }
+    } else if (menu === 'bangunan') {
+        addInfo(g,'🏷️ Kategori', r[5]);
+        addInfo(g,'📍 Lokasi', r[8]);
+        addInfo(g,'🗺️ Koordinat GPS', r[3]);
+        addInfo(g,'🔧 Kondisi', r[11]);
+        if (r[15]&&r[15]!=='-') { // ✅ v30 (N4-A): keterangan ada di kolom 15 (bukan histori di kolom 14)
+            var d2=document.createElement('div');d2.className='info-item full';
+            d2.innerHTML='<div class="info-lbl">📝 Keterangan</div><div class="info-val">'+esc(r[15])+'</div>';
+            g.appendChild(d2);
+        }
+   } else if (menu === 'jaringan') {
+        // ✅ v30 (N5): tampilan khusus Jaringan Perpipaan (tanpa Kondisi; Nilai Aset tidak dikirim server)
+        addInfo(g,'🏷️ Merk', r[3]);
+        addInfo(g,'📋 No. Voucer', r[4]);
+        addInfo(g,'📅 Tahun Perolehan', r[6]);
+        addInfo(g,'⏱️ Umur Pakai', hitungUmur(r[6]));
+        addInfo(g,'📏 Panjang (m)', r[7]);
+        addInfo(g,'📍 Lokasi', r[8]);
+        addInfo(g,'🏢 Posisi/Ruangan', r[9]);
+   } else {
+        addInfo(g,'🏷️ Merk', r[3]);
+        addInfo(g,'📋 No. Voucer', r[4]);
+        addInfo(g,'🏷️ Kategori', r[5]);
+        addInfo(g,'📅 Tahun Perolehan', r[6]);
+        addInfo(g,'⏱️ Umur Pakai', hitungUmur(r[6]));
+        addInfo(g,'📍 Lokasi', r[8]);
+        addInfo(g,'🏢 Posisi/Ruangan', r[9]);
+        addInfo(g,'❤️ Kondisi', r[11]);
+       // === PERUBAHAN: Tampilkan multi-jadwal di scan.html (poin 4) ===
+        var jadwalRawScan = (r[12]||'').toString().trim();
+        if (jadwalRawScan && jadwalRawScan !== '-') {
+            var jadwalEntriesScan = [];
+            if (jadwalRawScan.indexOf('|||') !== -1) {
+                jadwalRawScan.split('|||').filter(function(e){return e.trim();}).forEach(function(entry, idx) {
+                    var tilde = entry.indexOf('~');
+                    var tgl   = tilde !== -1 ? entry.substring(0, tilde).trim() : entry.trim();
+                    var jenis = tilde !== -1 ? entry.substring(tilde + 1).trim() : '';
+                    jadwalEntriesScan.push({ tgl: tgl, jenis: jenis, no: idx + 1 });
+                });
+            } else {
+                jadwalEntriesScan.push({ tgl: jadwalRawScan, jenis: (r[13]||'').toString().trim(), no: 1 });
+            }
+
+            // Buat HTML multi-jadwal sebagai satu info-item
+            var jadwalHtmlContent = jadwalEntriesScan.map(function(je) {
+                var jenisStr = je.jenis ? ' <span style="color:#0369a1;font-size:0.75rem;">— ' + esc(je.jenis) + '</span>' : '';
+                return '<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #f1f5f9;">'
+                    + '<i class="fa-regular fa-calendar-check" style="color:#2b59ff;font-size:0.75rem;flex-shrink:0;"></i>'
+                    + '<span style="font-weight:700;font-size:0.85rem;">' + esc(je.tgl) + '</span>'
+                    + jenisStr
+                    + '</div>';
+            }).join('');
+
+            var d = document.createElement('div');
+            d.className = 'info-item full';
+            d.innerHTML = '<div class="info-lbl">🔧 Jadwal Perawatan (' + jadwalEntriesScan.length + ')</div>'
+                + '<div class="info-val" style="font-weight:normal;">' + jadwalHtmlContent + '</div>';
+            g.appendChild(d);
+        }
+        // === AKHIR PERUBAHAN ===
+    }
+}
+
+// ── Lightbox ──────────────────────────────────────────────────
+function bukaLightbox(url) {
+    document.getElementById('lbImg').src = url;
+    document.getElementById('lightbox').style.display = 'flex';
+}
+function tutupLightbox() {
+    document.getElementById('lightbox').style.display = 'none';
+}
+</script>
+<script>
+    // Memblokir Klik Kanan
+    document.addEventListener('contextmenu', event => event.preventDefault());
+
+    // Memblokir tombol F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U
+    document.onkeydown = function(e) {
+      if(event.keyCode == 123) { return false; }
+      if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) { return false; }
+      if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) { return false; }
+      if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) { return false; }
+    }
+  </script>
+<!-- UI A+ --><script id="ui-aplus-js">
+// UI A+ — merapikan label info di halaman scan: menghapus emoji di depan label (hanya teks tampilan).
+(function () {
+  var RE = /^[\s -㌀\uD83C-􏰀-\uDFFF️‍]+/;
+  function clean() {
+    var els = document.querySelectorAll('#infoGrid .info-lbl');
+    for (var i = 0; i < els.length; i++) {
+      var n = els[i].firstChild;
+      if (n && n.nodeType === 3 && RE.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(RE, '');
+    }
+  }
+  function start() {
+    var g = document.getElementById('infoGrid');
+    if (g) { try { new MutationObserver(clean).observe(g, { childList: true, subtree: true }); } catch (e) {} }
+    clean();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+// UI A+ — status "aset tidak ditemukan": tampilkan kode yang dipindai & langkah lanjutan (hanya tampilan).
+(function () {
+  function enhance() {
+    var box = document.getElementById('stateError'); if (!box || box.getAttribute('data-ui') === '1') return;
+    box.setAttribute('data-ui', '1');
+    var kode = (typeof ASET_ID !== 'undefined' && ASET_ID) ? String(ASET_ID) : '';
+    var d = document.createElement('div'); d.className = 'ui-err-extra';
+    d.innerHTML = (kode ? '<div class="ui-err-code"><small>Kode yang dipindai</small><b></b></div>' : '') +
+      '<div class="ui-err-steps"><b>Yang bisa dilakukan</b><ol><li>Pindai ulang dengan jarak 15–20 cm dan cahaya cukup.</li><li>Laporkan kode di atas ke admin aset cabang.</li></ol></div>' +
+      '<button type="button" class="ui-err-reload">Muat ulang</button>';
+    if (kode) d.querySelector('.ui-err-code b').textContent = kode;
+    d.querySelector('.ui-err-reload').addEventListener('click', function () { location.reload(); });
+    box.appendChild(d);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enhance); else enhance();
+})();
+</script><!-- /UI A+ -->
+<!-- TOKEN UI (audit UI/UX 2026-12-14): dimuat paling akhir --><style id="ui-token">
+/* ==========================================================================
+   TOKEN UI DASAR (audit UI/UX 2026-12-14) - dipakai halaman user, admin, login, scan
+   --------------------------------------------------------------------------
+   Hanya CSS. Tidak mengubah ID, kelas, atribut, fungsi JavaScript, atau data.
+   Semua aturan tampilan dibungkus @media screen sehingga hasil cetak tidak berubah.
+   ========================================================================== */
+
+/* ---------- 1. Token (satu sumber nilai) ---------- */
+:root {
+  /* warna */
+  --u-ink: #101828;      /* teks utama */
+  --u-text: #3d4757;     /* teks isi */
+  --u-muted: #5b6474;    /* teks sekunder, kontras +-6,2:1 di atas putih */
+  --u-muted-2: #64748b;  /* pengganti abu pucat #94a3b8 (+-4,8:1) */
+  --u-line: #e4e7ec;
+  --u-bg: #f6f7f9;
+  --u-blue: #1f45d6;
+  --u-navy: #0e1e3f;
+  --u-amber: #f5b700;
+  --u-ok: #1f7a4d;  --u-ok-bg: #ecf6f0;
+  --u-warn: #9a5b00; --u-warn-bg: #fdf4e3;
+  --u-bad: #b42318;  --u-bad-bg: #fdeeec;
+  /* huruf: 12,5 / 13,5 / 14 / 16 / 20 / 24 px */
+  --u-fs-min: .78125rem; --u-fs-sm: .84375rem; --u-fs: .875rem; --u-fs-md: 1rem; --u-fs-lg: 1.25rem; --u-fs-xl: 1.5rem;
+  /* jarak */
+  --u-s1: 4px; --u-s2: 8px; --u-s3: 12px; --u-s4: 16px; --u-s5: 24px;
+  /* sudut */
+  --u-r-sm: 6px; --u-r: 8px; --u-r-lg: 12px;
+  /* fokus */
+  --u-focus: 0 0 0 3px rgba(31, 69, 214, .32);
+
+  /* lapisan A+ memakai token yang sama */
+  --a-muted: var(--u-muted);
+  --text-muted: var(--u-muted);
+  --a-r: var(--u-r); --a-r-lg: var(--u-r-lg); --b-r: var(--u-r);
+}
+body.dark-mode { --a-muted: #94a3b8; --text-muted: #94a3b8; --u-muted: #94a3b8; --u-muted-2: #a3b1c6; }
+
+/* ---------- 3. Ukuran huruf minimum untuk gaya inline di HTML buatan JS ---------- */
+@media screen {
+[style*="font-size:0.55rem"]:not(i),
+[style*="font-size: 0.55rem"]:not(i),
+[style*="font-size:.55rem"]:not(i),
+[style*="font-size: .55rem"]:not(i),
+[style*="font-size:0.6rem"]:not(i),
+[style*="font-size: 0.6rem"]:not(i),
+[style*="font-size:.6rem"]:not(i),
+[style*="font-size: .6rem"]:not(i),
+[style*="font-size:0.62rem"]:not(i),
+[style*="font-size: 0.62rem"]:not(i),
+[style*="font-size:.62rem"]:not(i),
+[style*="font-size: .62rem"]:not(i),
+[style*="font-size:0.65rem"]:not(i),
+[style*="font-size: 0.65rem"]:not(i),
+[style*="font-size:.65rem"]:not(i),
+[style*="font-size: .65rem"]:not(i),
+[style*="font-size:0.68rem"]:not(i),
+[style*="font-size: 0.68rem"]:not(i),
+[style*="font-size:.68rem"]:not(i),
+[style*="font-size: .68rem"]:not(i),
+[style*="font-size:0.7rem"]:not(i),
+[style*="font-size: 0.7rem"]:not(i),
+[style*="font-size:.7rem"]:not(i),
+[style*="font-size: .7rem"]:not(i),
+[style*="font-size:0.72rem"]:not(i),
+[style*="font-size: 0.72rem"]:not(i),
+[style*="font-size:.72rem"]:not(i),
+[style*="font-size: .72rem"]:not(i),
+[style*="font-size:0.73rem"]:not(i),
+[style*="font-size: 0.73rem"]:not(i),
+[style*="font-size:.73rem"]:not(i),
+[style*="font-size: .73rem"]:not(i),
+[style*="font-size:0.74rem"]:not(i),
+[style*="font-size: 0.74rem"]:not(i),
+[style*="font-size:.74rem"]:not(i),
+[style*="font-size: .74rem"]:not(i),
+[style*="font-size:0.75rem"]:not(i),
+[style*="font-size: 0.75rem"]:not(i),
+[style*="font-size:.75rem"]:not(i),
+[style*="font-size: .75rem"]:not(i),
+[style*="font-size:0.76rem"]:not(i),
+[style*="font-size: 0.76rem"]:not(i),
+[style*="font-size:.76rem"]:not(i),
+[style*="font-size: .76rem"]:not(i),
+[style*="font-size:10px"]:not(i),
+[style*="font-size: 10px"]:not(i),
+[style*="font-size:11px"]:not(i),
+[style*="font-size: 11px"]:not(i),
+[style*="font-size:12px"]:not(i),
+[style*="font-size: 12px"]:not(i) { font-size: var(--u-fs-min) !important; }
+}
+
+/* ---------- 4. Abu pucat #94a3b8 dipakai sebagai teks -> abu terbaca (mode terang) ---------- */
+@media screen {
+body:not(.dark-mode) [style*="color:#94a3b8"]:not(i),
+body:not(.dark-mode) [style*="color: #94a3b8"]:not(i),
+body:not(.dark-mode) [style*="color: rgb(148, 163, 184)"]:not(i) { color: var(--u-muted-2) !important; }
+}
+
+/* ---------- 6. Penanda fokus keyboard untuk elemen yang belum punya ---------- */
+@media screen {
+:is(a, button, summary, [role="button"], [tabindex]:not([tabindex="-1"]), input[type="checkbox"], input[type="radio"]):focus-visible:not(.btn-action):not(.btn):not(.modern-btn):not(.swal2-styled):not(.aset-card-btn):not(.ui-btn):not(.ui-ibtn):not(.ui-hbtn):not(.ui-link) {
+  outline: 2px solid var(--u-blue) !important; outline-offset: 2px !important;
+}
+body.dark-mode :is(a, button, summary, [role="button"], [tabindex]:not([tabindex="-1"]), input[type="checkbox"], input[type="radio"]):focus-visible { outline-color: #8aa4ff !important; }
+}
+
+
+/* ==========================================================================
+   TOKEN UI HALAMAN SCAN (audit UI/UX 2026-12-14) - dimuat paling akhir, setelah
+   shared_css_token_dasar. Hanya CSS; dibungkus @media screen (cetak aman).
+   Untuk membatalkan: hapus baris include file ini dan shared_css_token_dasar.
+   ========================================================================== */
+
+/* ---------- Ukuran huruf minimum 12,5 px (kelas CSS halaman ini) ---------- */
+@media screen {
+.header-label,
+.lokasi-chip,
+.section-title,
+.info-lbl,
+.tl-date,
+.ui-scan-top small,
+.ui-err-code small { font-size: var(--u-fs-min) !important; }
+}
+
+</style><!-- /TOKEN UI -->
+</body>
+</html>
