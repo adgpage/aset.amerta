@@ -20,6 +20,13 @@
   var HALAMAN = window.PWA_HALAMAN || '';
   var PESAN_JARINGAN = 'Tidak dapat menghubungi server. Periksa koneksi internet, lalu coba lagi.';
 
+  var versiBedaDikabarkan = false;
+  /** v33b-2: kabarkan putus/tersambung ke pita offline (pwa-tampilan.js) setiap panggilan; pita sendiri idempoten,
+      sehingga selalu sesuai keadaan terakhir (juga setelah peristiwa online/offline dari browser). */
+  function kabarJaringan(tersambung) {
+    if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent(tersambung ? 'pwa-tersambung' : 'pwa-terputus'));
+  }
+
   function galat(pesan) { var e = new Error(pesan); e.name = 'Error'; return e; }
 
   /** Kirim satu panggilan ke pintu API. keepalive hanya untuk panggilan tanpa handler (log, logout sebelum pindah halaman). */
@@ -37,10 +44,17 @@
       if (!r.ok) throw galat('Server menjawab HTTP ' + r.status + '. Coba lagi beberapa saat lagi.');
       return r.json().catch(function () { throw galat('Jawaban server tidak dapat dibaca. Coba lagi.'); });
     }, function () {
+      kabarJaringan(false);
       throw galat(PESAN_JARINGAN);
     }).then(function (j) {
       if (!j || typeof j !== 'object' || typeof j.ok !== 'boolean') throw galat('Jawaban server tidak dikenali.');
       window.PWA_VERSI_BACKEND = j.versi || '';
+      // v33b-2: versi backend berbeda dengan versi halaman PWA → beri tahu tampilan (sekali per halaman)
+      if (j.versi && window.PWA_VERSI && j.versi !== window.PWA_VERSI && !versiBedaDikabarkan && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        versiBedaDikabarkan = true;
+        window.dispatchEvent(new CustomEvent('pwa-versi-beda', { detail: { backend: j.versi, halaman: window.PWA_VERSI } }));
+      }
+      kabarJaringan(true);
       if (!j.ok) throw galat(j.galat || 'Permintaan ditolak server.');
       return j.hasil === undefined ? null : j.hasil;
     });
