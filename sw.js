@@ -12,7 +12,7 @@
  * __VERSI_CACHE__ dan __DAFTAR_KERANGKA__ diisi tools/build_pwa.js (sidik isi kerangka → versi berubah bila isi berubah).
  */
 'use strict';
-var VERSI = "33c-743b4c21110a";
+var VERSI = "33c-db3d1d713211";
 var CACHE_KERANGKA = 'aset-kerangka-' + VERSI;
 var CACHE_CDN = 'aset-cdn-' + VERSI;
 var KERANGKA = ["./","index.html","login.html","user.html","admin.html","scan.html","pwa-config.js","pwa-jembatan.js","pwa-tampilan.js","manifest.webmanifest","icons/apple-touch-icon.png","icons/favicon-16.png","icons/favicon-32.png","icons/favicon-48.png","icons/favicon.ico","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/logo-splash.png"];

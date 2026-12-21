@@ -11,6 +11,19 @@
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="startup/startup-1290x2796.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="startup/startup-1284x2778.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="startup/startup-1179x2556.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="startup/startup-1170x2532.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="startup/startup-1125x2436.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="startup/startup-1242x2688.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="startup/startup-828x1792.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="startup/startup-1242x2208.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="startup/startup-750x1334.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="startup/startup-640x1136.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="startup/startup-1206x2622.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="startup/startup-1320x2868.png">
+    <link rel="preload" as="image" href="icons/logo-splash.png">
     <script>window.PWA_HALAMAN = "user"; window.PWA_VERSI = "33c";</script>
     <script src="pwa-config.js"></script>
     <script src="pwa-jembatan.js"></script>
@@ -5810,6 +5823,64 @@ body.smp-terbuka .swal2-container { z-index: 2200 !important; }
 </style>
 </head>
 <body>
+<style id="pwa-splash-css">
+/* PWA v33d — LAYAR PEMBUKA. Hanya tampilan; tidak ada logika aplikasi di sini.
+   Semua selektor memakai #pwa-splash (spesifisitas tinggi) agar CSS halaman tidak mengubahnya. Tanpa font/gambar luar: logo lokal + font sistem. */
+#pwa-splash{--gel:clamp(90px,17vh,170px);position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 24px calc(env(safe-area-inset-bottom,0px) + 6vh);background:#fff;overflow:hidden;opacity:1;visibility:visible;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;transition:opacity .38s ease,visibility 0s linear .38s}
+#pwa-splash.pergi{opacity:0;visibility:hidden;pointer-events:none}
+#pwa-splash .pwa-sp-isi{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;max-width:92vw;text-align:center;transition:transform .38s ease,opacity .38s ease}
+#pwa-splash.pergi .pwa-sp-isi{transform:scale(1.05);opacity:0}
+#pwa-splash .pwa-sp-logo{display:block;width:auto;height:clamp(140px,32vh,270px);max-width:70vw;object-fit:contain;margin:0;filter:drop-shadow(0 10px 22px rgba(15,42,92,.10))}
+#pwa-splash .pwa-sp-garis{display:block;width:44px;height:3px;margin:22px 0 16px;border-radius:3px;background:linear-gradient(90deg,#c8900a,#e9b949 50%,#c8900a)}
+#pwa-splash .pwa-sp-t1{margin:0;padding:0;font-size:clamp(12px,3.4vw,15px);line-height:1.3;font-weight:500;letter-spacing:.04em;color:#5b6b86;text-wrap:balance}
+#pwa-splash .pwa-sp-t2{margin:6px 0 0;padding:0;font-size:clamp(20px,6vw,28px);line-height:1.25;font-weight:700;letter-spacing:.01em;color:#0f2a5c;text-wrap:balance}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){#pwa-splash .pwa-sp-t2{background:linear-gradient(90deg,#0f2a5c 0%,#1f45d6 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}}
+/* gelombang air di bagian bawah: dua lapis, hanya transform (ringan di GPU) */
+#pwa-splash .pwa-sp-gel{position:absolute;left:0;bottom:0;width:200%;height:var(--gel);background-repeat:repeat-x;background-size:50% 100%;pointer-events:none;will-change:transform;animation:pwa-sp-geser 9s linear infinite}
+#pwa-splash .pwa-sp-gel1{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath fill='%232b59ff' fill-opacity='.07' d='M0,60 C150,10 350,110 600,60 C850,10 1050,110 1200,60 L1200,120 L0,120 Z'/%3E%3C/svg%3E")}
+#pwa-splash .pwa-sp-gel2{height:calc(var(--gel) * .82);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath fill='%230ea5e9' fill-opacity='.09' d='M0,60 C150,10 350,110 600,60 C850,10 1050,110 1200,60 L1200,120 L0,120 Z'/%3E%3C/svg%3E");animation-duration:13s;animation-direction:reverse}
+@keyframes pwa-sp-geser{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+/* penanda memuat: garis tipis yang bergerak */
+#pwa-splash .pwa-sp-bar{position:absolute;left:50%;bottom:calc(var(--gel) + 24px);width:96px;height:3px;margin-left:-48px;border-radius:3px;background:rgba(31,69,214,.12);overflow:hidden}
+#pwa-splash .pwa-sp-bar i{display:block;width:45%;height:100%;border-radius:3px;background:linear-gradient(90deg,#1f45d6,#0ea5e9);animation:pwa-sp-bar 1.3s cubic-bezier(.45,.05,.55,.95) infinite}
+@keyframes pwa-sp-bar{0%{transform:translate3d(-110%,0,0)}100%{transform:translate3d(240%,0,0)}}
+#pwa-splash .pwa-sp-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* layar pendek (HP miring): ringkas */
+@media (max-height:460px){#pwa-splash .pwa-sp-logo{height:clamp(96px,34vh,160px)}#pwa-splash .pwa-sp-garis{margin:12px 0 10px}#pwa-splash .pwa-sp-bar{display:none}#pwa-splash{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 2vh)}}
+@media (prefers-reduced-motion:reduce){#pwa-splash .pwa-sp-gel,#pwa-splash .pwa-sp-bar i{animation:none}#pwa-splash .pwa-sp-bar i{width:100%}#pwa-splash,#pwa-splash .pwa-sp-isi{transition-duration:.01s}}
+/* selama layar pembuka aktif, penutup polos bawaan halaman (user/admin) tidak ditampilkan; layar pembuka menggantikannya */
+html.pwa-splash-aktif .page-fade-overlay{display:none!important}
+</style>
+<div id="pwa-splash" role="status" aria-live="polite"><div class="pwa-sp-gel pwa-sp-gel1" aria-hidden="true"></div><div class="pwa-sp-gel pwa-sp-gel2" aria-hidden="true"></div><div class="pwa-sp-isi"><img class="pwa-sp-logo" src="icons/logo-splash.png" width="329" height="560" alt="" decoding="async"><span class="pwa-sp-garis" aria-hidden="true"></span><div class="pwa-sp-t1">Perusahaan Umum Daerah Air Minum</div><div class="pwa-sp-t2">Amerta Dayan Gunung</div></div><div class="pwa-sp-bar" aria-hidden="true"><i></i></div><span class="pwa-sp-sr">Memuat aplikasi</span></div>
+<script>
+/* PWA v33d — penutup layar pembuka untuk halaman login/user/admin (disisipkan build tepat sesudah markup #pwa-splash).
+   Hanya menutup lapisan tampilan; tidak membaca/menulis data aplikasi. Selalu ada batas waktu agar layar pembuka tidak pernah menempel. */
+(function () {
+  var d = document, s = d.getElementById('pwa-splash');
+  if (!s) return;
+  function hapus() { try { if (s.parentNode) s.parentNode.removeChild(s); } catch (e) {} }
+  var cfg = window.PWA_CONFIG || {}, aktif = cfg.splash !== false;
+  // Halaman login: layar pembuka hanya bila sesi tersimpan (pengguna akan langsung dialihkan). Tanpa sesi, formulir login tampil seperti biasa.
+  if (aktif && window.PWA_HALAMAN === 'index') {
+    try { aktif = !!(localStorage.getItem('session_token') && localStorage.getItem('session_role')); } catch (e) { aktif = false; }
+  }
+  if (!aktif) { hapus(); return; }
+  d.documentElement.classList.add('pwa-splash-aktif');
+  var t0 = Date.now(), MIN = 400, MAKS = 12000, selesai = false;
+  function tutup() {
+    if (selesai) return; selesai = true;
+    s.classList.add('pergi');
+    setTimeout(hapus, 520);
+  }
+  function siap() { var sisa = MIN - (Date.now() - t0); if (sisa > 0) setTimeout(tutup, sisa); else tutup(); }
+  function setelahDcl() { setTimeout(siap, 120); }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', setelahDcl); else setelahDcl();
+  setTimeout(tutup, MAKS);
+  // Kembali lewat riwayat (bfcache): jangan tampilkan layar pembuka yang sudah selesai.
+  window.addEventListener('pageshow', function (e) { if (e.persisted) hapus(); });
+})();
+</script>
+
 
 <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
 <!-- UI A+ : navigasi bawah HP (memanggil fungsi navigasi yang sudah ada) -->
