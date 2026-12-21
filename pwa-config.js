@@ -4,5 +4,5 @@ var PWA_CONFIG = {
   // Alamat web app (Deploy → Manage deployments → Web app URL, berakhiran /exec).
   // Diisi dari config.js ZIP referensi — PASTIKAN sama dengan alamat deployment yang aktif sekarang.
   execUrl: "https://script.google.com/macros/s/AKfycbyEZefmSE2IOffE50VZdabSmzzlXH_Q00LxvKWgoxwznVL8_FUIqVDKfaxwzUZfMBKD8A/exec",
-  versi: "33a"
+  versi: "33c"
 };

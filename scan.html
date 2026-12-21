@@ -10,7 +10,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-    <script>window.PWA_HALAMAN = "scan"; window.PWA_VERSI = "33b";</script>
+    <script>window.PWA_HALAMAN = "scan"; window.PWA_VERSI = "33c";</script>
     <script src="pwa-config.js"></script>
     <script src="pwa-jembatan.js"></script>
     <script src="pwa-tampilan.js" defer></script>
@@ -24,6 +24,7 @@
     <script>
         var ASET_ID   = (new URLSearchParams(location.search).get("kode") || "").replace(/[^a-zA-Z0-9_-]/g, ""); /* PWA: penyaring sama dengan Router.js */
         var SCRIPT_URL = (window.PWA_CONFIG && PWA_CONFIG.execUrl) || "";
+        Object.defineProperty(window, "QR_BASE_URL", { configurable: true, get: function () { return (window.PWA_INFO && PWA_INFO.pwaUrl) || (window.PWA_CONFIG && PWA_CONFIG.execUrl) || ""; } }); // v33c: dasar alamat isi QR (PWA_URL bila diisi)
         var TANGGAL_ACUAN_UMUR = ((window.PWA_INFO && PWA_INFO.tanggalAcuanUmur) || ""); // Umur Aset: tanggal server (WITA)
     </script>
     <script>
@@ -717,7 +718,7 @@ if (his && his !== '-') {
     }
 
     // QR
-    var scanUrl = SCRIPT_URL + '?p=scan&kode=' + encodeURIComponent(r[0]);
+    var scanUrl = QR_BASE_URL + '?p=scan&kode=' + encodeURIComponent(r[0]);
     document.getElementById('qrImg').src = qrGambarUrl(scanUrl, 200, 8); // ✅ v29b: QR lokal (cadangan: api.qrserver.com)
 
     // Show

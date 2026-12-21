@@ -104,7 +104,11 @@
 
   function panggil(fn, args, sukses, gagal, uo) {
     var tanpaHandler = !sukses && !gagal;
+    // v33c: kartu pindai menggambar QR dari alamat PWA (apiInfoPwa.pwaUrl). Tampilkan hasil baru setelah info tiba atau gagal (maks 8 dtk).
+    var tungguInfo = fn === 'getAsetPublikById' ? Promise.race([ambilInfo().then(function () {}, function () {}), new Promise(function (r) { setTimeout(r, 8000); })]) : null;
     siapkanArgs(fn, args).then(function (a) { return kirim(fn, a, tanpaHandler); }).then(function (hasil) {
+      return tungguInfo ? tungguInfo.then(function () { return hasil; }) : hasil;
+    }).then(function (hasil) {
       if (sukses) jadwal(sukses, hasil, uo);
     }, function (e) {
       jadwal(gagal || catatGagal, e instanceof Error ? e : galat(String(e)), uo);
@@ -128,6 +132,6 @@
 
   window.google = window.google || {};
   window.google.script = { run: buatRunner(null, null, undefined) };
-  window.PWA_JEMBATAN = { versi: '33b', ambilInfo: ambilInfo };
+  window.PWA_JEMBATAN = { versi: '33c', ambilInfo: ambilInfo };
   ambilInfo().catch(function (e) { catatGagal(e); });
 })();

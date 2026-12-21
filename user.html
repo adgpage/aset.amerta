@@ -11,7 +11,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-    <script>window.PWA_HALAMAN = "user"; window.PWA_VERSI = "33b";</script>
+    <script>window.PWA_HALAMAN = "user"; window.PWA_VERSI = "33c";</script>
     <script src="pwa-config.js"></script>
     <script src="pwa-jembatan.js"></script>
     <script src="pwa-tampilan.js" defer></script>
@@ -42,6 +42,7 @@
     }
     </script>
 <script> const SCRIPT_URL = (window.PWA_CONFIG && PWA_CONFIG.execUrl) || ""; </script>
+<script> /* v33c: dasar alamat isi QR (PWA_URL bila diisi, selain itu sama dengan SCRIPT_URL) */ Object.defineProperty(window, "QR_BASE_URL", { configurable: true, get: function () { return (window.PWA_INFO && PWA_INFO.pwaUrl) || (window.PWA_CONFIG && PWA_CONFIG.execUrl) || ""; } }); </script>
 <script> /* Umur Aset: tanggal hari ini menurut server (WITA) */ var TANGGAL_ACUAN_UMUR = ((window.PWA_INFO && PWA_INFO.tanggalAcuanUmur) || ""); </script>
 <script>
 /**
@@ -10429,7 +10430,7 @@ window.detailPhotosState = { urls: urlArray, selected: initialSelected };
                         </button>
                     </div>
                     <div style="display:flex; align-items:center; gap:8px; background: #ffffff; padding: 6px 12px; border-radius: 12px; border: 1px solid #e2e8f0;">
-                        <img src="${qrGambarUrl(SCRIPT_URL + '?p=scan&kode=' + id, 150)}" style="width: 42px; height: 42px;" alt="QR Code">
+                        <img src="${qrGambarUrl(QR_BASE_URL + '?p=scan&kode=' + id, 150)}" style="width: 42px; height: 42px;" alt="QR Code">
                         <div style="display: flex; flex-direction: column; text-align: left;">
                             <span style="font-size:0.65rem; color:#475569; font-weight:800; text-transform: uppercase;"></span>
                             <span style="font-size:0.6rem; color:#94a3b8; font-weight:600;"></span>
@@ -14345,7 +14346,7 @@ if (r[14] && r[14] !== '-') {
 
                     // ✅ TAMBAHAN: Barcode (QR) — sama persis dengan mekanisme QR yang sudah
                     // dipakai di bukaDetailAset()/bukaModalQrKode(), mengarah ke scan.html
-                    var _scanUrlCetak   = SCRIPT_URL + '?p=scan&kode=' + encodeURIComponent(r[0]);
+                    var _scanUrlCetak   = QR_BASE_URL + '?p=scan&kode=' + encodeURIComponent(r[0]);
                     var _barcodeImgUrl  = qrGambarUrl(_scanUrlCetak, 70, 0); // ✅ v29b: QR lokal (cadangan: api.qrserver.com)
                     var barcodeHtmlCetak = '<img src="' + _barcodeImgUrl + '" style="width:45px;height:45px;display:block;margin:0 auto;">';
 
@@ -14899,7 +14900,7 @@ didDrawCell: function(data) {
 
     // ✅ TAMBAHAN: menggambar QR/Barcode aset pada kolom BARCODE
     // (Elektronik/Kendaraan/Meubler/Mesin) — data QR sama persis dengan URL
-    // yang dipakai oleh scan.html: SCRIPT_URL + '?p=scan&kode=' + id
+    // yang dipakai oleh scan.html: QR_BASE_URL + '?p=scan&kode=' + id
     if ((currentMenu === 'elektronik' || currentMenu === 'kendaraan' || currentMenu === 'meubler' || currentMenu === 'mesin')
         && data.column.index === 2 && data.section === 'body') {
         var asetIdBarcode = data.cell.raw;
@@ -15065,7 +15066,7 @@ function _generateBarcodesClientSide(list, onDone) {
         try {
             // URL scan identik dengan yang dipakai di scan.html — data barcode
             // TETAP sesuai dengan masing-masing ID aset (tidak ada perubahan sumber data)
-            var scanUrlPdf = SCRIPT_URL + '?p=scan&kode=' + encodeURIComponent(idAsetBarcode);
+            var scanUrlPdf = QR_BASE_URL + '?p=scan&kode=' + encodeURIComponent(idAsetBarcode);
 
             qrTempContainer.innerHTML = ''; // reset sebelum render QR berikutnya
             new QRCode(qrTempContainer, {
@@ -18999,7 +19000,7 @@ XLSX.utils.book_append_sheet(wb, ws, xlsxSheetTabName);
                     noVoucer = (r[4] && r[4] !== '-') ? r[4].toString() : '-';
                 }
 
-                var scanUrl = SCRIPT_URL + '?p=scan&kode=' + encodeURIComponent(r[0]);
+                var scanUrl = QR_BASE_URL + '?p=scan&kode=' + encodeURIComponent(r[0]);
                 var qrUrl   = qrGambarUrl(scanUrl, 160, 4); // ✅ v29b: QR lokal (cadangan: api.qrserver.com)
 
                 var logoHtml = logoUrl
@@ -20223,7 +20224,7 @@ window.detailPhotosState = { urls: urlArray, selected: initialSelected };
                 </button>
             </div>
             <div style="display:flex; align-items:center; gap:8px; background: #ffffff; padding: 6px 12px; border-radius: 12px; border: 1px solid #e2e8f0;">
-                <img src="${qrGambarUrl(SCRIPT_URL + '?p=scan&kode=' + id, 150)}" style="width: 42px; height: 42px;" alt="QR Code">
+                <img src="${qrGambarUrl(QR_BASE_URL + '?p=scan&kode=' + id, 150)}" style="width: 42px; height: 42px;" alt="QR Code">
                 <div style="display: flex; flex-direction: column; text-align: left;">
                     <span style="font-size:0.65rem; color:#475569; font-weight:800; text-transform: uppercase;"></span>
                     <span style="font-size:0.6rem; color:#94a3b8; font-weight:600;"></span>
@@ -20733,7 +20734,7 @@ window.detailPhotosState = { urls: urlArray, selected: initialSelected };
                 </button>
             </div>
             <div style="display:flex; align-items:center; gap:8px; background: #ffffff; padding: 6px 12px; border-radius: 12px; border: 1px solid #e2e8f0;">
-                <img src="${qrGambarUrl(SCRIPT_URL + '?p=scan&kode=' + id, 150)}" style="width: 42px; height: 42px;" alt="QR Code">
+                <img src="${qrGambarUrl(QR_BASE_URL + '?p=scan&kode=' + id, 150)}" style="width: 42px; height: 42px;" alt="QR Code">
                 <div style="display: flex; flex-direction: column; text-align: left;">
                     <span style="font-size:0.65rem; color:#475569; font-weight:800; text-transform: uppercase;"></span>
                     <span style="font-size:0.6rem; color:#94a3b8; font-weight:600;"></span>
@@ -21202,7 +21203,7 @@ if (!keyword) {
 // QR CODE ASET
 // ==========================================
 function bukaModalQrKode(asetId, kode, nama) {
-    var scanUrl = SCRIPT_URL + '?p=scan&kode=' + encodeURIComponent(asetId);
+    var scanUrl = QR_BASE_URL + '?p=scan&kode=' + encodeURIComponent(asetId);
     var qrApiUrl = qrGambarUrl(scanUrl, 280, 10); // ✅ v29b: QR lokal (cadangan: api.qrserver.com)
 
     Swal.fire({

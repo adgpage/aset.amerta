@@ -106,7 +106,31 @@
     window.addEventListener('appinstalled', function () { tawaran = null; if (tombolPasang) { tombolPasang.remove(); tombolPasang = null; } });
   }
 
-  function awal() { if (navigator.onLine === false) tampilkanOffline(true); }
+  // ---------- v33c (Y6): tombol "Buka lewat alamat cadangan" di halaman pindai ----------
+  // Muncul HANYA saat kartu pindai gagal memuat data dari server (bukan saat aset tidak ditemukan). Membuka halaman pindai
+  // yang sama di alamat Apps Script. Tidak memanggil server, tidak menyimpan apa pun.
+  function pasangCadanganPindai() {
+    if (HALAMAN !== 'scan') return;
+    var pesan = document.getElementById('errMsg');
+    var kode = (new URLSearchParams(location.search).get('kode') || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    var dasar = window.PWA_CONFIG && window.PWA_CONFIG.execUrl;
+    if (!pesan || !kode || !dasar) return;
+    var periksa = function () {
+      var ada = document.getElementById('pwa-cadangan');
+      if (/^Gagal memuat data/.test(pesan.textContent || '')) {
+        if (ada) return;
+        var a = buat('a', 'pwa-cadangan', 'display:block;margin:14px auto 0;max-width:320px;text-align:center;background:#0b5ed7;color:#fff;border-radius:10px;' +
+          'padding:12px 16px;font:700 14px/1.3 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none', 'Buka lewat alamat cadangan');
+        a.href = dasar + '?p=scan&kode=' + encodeURIComponent(kode);
+        a.rel = 'noopener';
+        pesan.parentNode.appendChild(a);
+      } else if (ada) { ada.remove(); }
+    };
+    if (typeof MutationObserver === 'function') new MutationObserver(periksa).observe(pesan, { childList: true, characterData: true, subtree: true });
+    periksa();
+  }
+
+  function awal() { if (navigator.onLine === false) tampilkanOffline(true); pasangCadanganPindai(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', awal); else awal();
-  window.PWA_TAMPILAN = { versi: '33b', tampilkanOffline: tampilkanOffline, tampilkanVersiBaru: tampilkanVersiBaru };
+  window.PWA_TAMPILAN = { versi: '33c', tampilkanOffline: tampilkanOffline, tampilkanVersiBaru: tampilkanVersiBaru };
 })();
