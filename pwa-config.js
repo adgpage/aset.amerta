@@ -6,5 +6,7 @@ var PWA_CONFIG = {
   execUrl: "https://script.google.com/macros/s/AKfycbyEZefmSE2IOffE50VZdabSmzzlXH_Q00LxvKWgoxwznVL8_FUIqVDKfaxwzUZfMBKD8A/exec",
   versi: "33c", // nomor ini harus sama dengan API_PWA_VERSI di backend; v33d hanya mengubah tampilan, jadi tetap 33c
   // v33d: layar pembuka bermerek saat aplikasi dibuka. false = kembali ke perilaku lama (tanpa layar pembuka, tanpa pintasan langsung ke dasbor).
-  splash: true
+  splash: true,
+  // v33d: lama layar pembuka saat membuka aplikasi dari ikon (milidetik, 800–6000). Makin besar makin lama; ubah langsung di berkas ini (tanpa build).
+  splashMinMs: 1800
 };
